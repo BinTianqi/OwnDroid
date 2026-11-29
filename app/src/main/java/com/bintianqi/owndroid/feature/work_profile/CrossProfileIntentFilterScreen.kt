@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -19,6 +21,7 @@ import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -36,8 +39,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -64,11 +69,15 @@ import com.bintianqi.owndroid.ui.CancelTextButton
 import com.bintianqi.owndroid.ui.ConfirmTextButton
 import com.bintianqi.owndroid.ui.MyLazyScaffold
 import com.bintianqi.owndroid.ui.MyScaffold
+import com.bintianqi.owndroid.ui.NavIcon
 import com.bintianqi.owndroid.ui.NoneText
+import com.bintianqi.owndroid.ui.TopBarSearchTextField
 import com.bintianqi.owndroid.ui.navigation.Destination
 import com.bintianqi.owndroid.utils.BottomPadding
 import com.bintianqi.owndroid.utils.HorizontalPadding
+import com.bintianqi.owndroid.utils.adaptiveInsets
 import com.bintianqi.owndroid.utils.formatDate
+import com.bintianqi.owndroid.utils.searchInString
 
 @Composable
 fun CrossProfileIntentFilterScreen(
@@ -333,23 +342,66 @@ fun CrossProfileIntentFilterPresetsScreen(
     vm: CrossProfileIntentFilterViewModel, navigateUp: () -> Unit
 ) {
     var dialog by remember { mutableStateOf<IntentFilterPreset?>(null) }
-    MyLazyScaffold(R.string.presets, navigateUp) {
-        items(crossProfileIntentFilterPresets) {
-            Row(
-                Modifier.padding(HorizontalPadding, 2.dp, 8.dp, 2.dp),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(Modifier.weight(1F)) {
-                    Text(stringResource(it.name))
-                    Text(
-                        it.action,
-                        Modifier.alpha(0.7F),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
+    var searchMode by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val displayedPresets = if (!searchMode || query.isBlank()) {
+        crossProfileIntentFilterPresets
+    } else {
+        crossProfileIntentFilterPresets.filter {
+            searchInString(query, stringResource(it.name)) ||
+                    searchInString(query, it.action)
+        }
+    }
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                {
+                    if (searchMode) {
+                        TopBarSearchTextField(query, { query = it }) { searchMode = false }
+                    } else {
+                        Text(stringResource(R.string.presets))
+                    }
+                },
+                navigationIcon = { NavIcon(navigateUp) },
+                actions = {
+                    if (!searchMode) IconButton({ searchMode = true }) {
+                        Icon(Icons.Default.Search, stringResource(R.string.search))
+                    }
                 }
-                IconButton({ dialog = it }) {
-                    Icon(Icons.Default.Add, null)
+            )
+        },
+        contentWindowInsets = adaptiveInsets()
+    ) { paddingValues ->
+        LazyColumn(Modifier.padding(paddingValues)) {
+            item {
+                if (displayedPresets.isEmpty()) NoneText()
+            }
+            items(displayedPresets, { it.name }) {
+                Row(
+                    Modifier
+                        .padding(HorizontalPadding, 3.dp, 8.dp, 3.dp)
+                        .animateItem(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(Modifier.weight(1F), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(it.icon), null)
+                        Spacer(Modifier.width(10.dp))
+                        Column {
+                            Text(stringResource(it.name))
+                            Text(
+                                it.action,
+                                Modifier.alpha(0.7F),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                    }
+                    IconButton({ dialog = it }) {
+                        Icon(Icons.Default.Add, null)
+                    }
                 }
+            }
+            item {
+                Spacer(Modifier.height(BottomPadding))
             }
         }
     }

@@ -7,6 +7,7 @@ import com.bintianqi.owndroid.feature.system.globalSettings
 import com.bintianqi.owndroid.feature.system.secureSettings
 import com.bintianqi.owndroid.feature.user_restriction.UserRestrictionCategory
 import com.bintianqi.owndroid.feature.user_restriction.UserRestrictionsRepository
+import com.bintianqi.owndroid.feature.work_profile.crossProfileIntentFilterPresets
 import com.bintianqi.owndroid.ui.navigation.Destination
 import com.bintianqi.owndroid.utils.NotificationType
 import com.bintianqi.owndroid.utils.PrivilegeStatus
@@ -269,7 +270,8 @@ val WorkProfileFeatures = listOf(
     FeatureEntry(
         Destination.CrossProfileIntentFilter,
         R.string.intent_filter, R.drawable.filter_alt_fill0,
-        { work }
+        { work },
+        setOf(R.string.presets) + crossProfileIntentFilterPresets.map { it.name }
     ),
     FeatureEntry(
         Destination.DeleteWorkProfile,
