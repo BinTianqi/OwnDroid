@@ -589,7 +589,8 @@ fun myEntryProvider(
             vm::getCpPackages, vm::setPackageCp, ::navigateUp, container.chosenPackage,
             ::choosePackage, ::navigateToAppGroups, container.appGroupsState, null,
             vm.allPackagesState, vm::getAllPackages,
-            vm.isDefaultSwitchView(), vm::saveSwitchViewSetting
+            vm.isDefaultSwitchView(), vm::saveSwitchViewSetting,
+            AppChooserFilter(crossProfile = true)
         )
     }
     myEntry<Destination.CrossProfileWidgetProviders, Destination.ApplicationFeatures> {

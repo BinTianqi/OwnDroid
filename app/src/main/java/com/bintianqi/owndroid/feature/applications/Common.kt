@@ -65,6 +65,7 @@ class AppChooserEntry(
     val ucd: Boolean, // User control disabled
     val mdd: Boolean, // Metered data disabled
     val internet: Boolean,
+    val crossProfile: Boolean,
     val installTime: Long,
     val updateTime: Long,
 )
@@ -85,6 +86,7 @@ data class AppChooserFilter(
     val mdDisabled: AppFilterState = AppFilterState.Both,
     val installed: AppFilterState = AppFilterState.Yes,
     val usesInternet: Boolean = false,
+    val crossProfile: Boolean = false,
 )
 
 class PermissionItem(
@@ -309,6 +311,12 @@ fun AppChooserFilterBottomSheet(
             Chip(R.string.uses_internet, R.drawable.language_fill0, filter.usesInternet) {
                 update(filter.copy(usesInternet = it))
             }
+            Chip(
+                R.string.cross_profile_interaction, R.drawable.sync_alt_fill0,
+                filter.crossProfile
+            ) {
+                update(filter.copy(crossProfile = it))
+            }
         }
     }
 }
@@ -354,7 +362,8 @@ fun getAppStatus(
     )
     return AppChooserEntry(
         appInfo, hasMc, mcModified, suspended, hidden, ub, ucd, mdd,
-        Manifest.permission.INTERNET in (pkgInfo.requestedPermissions ?: emptyArray()),
+        pkgInfo.requestedPermissions?.contains(Manifest.permission.INTERNET) ?: false,
+        pkgInfo.requestedPermissions?.contains(Manifest.permission.INTERACT_ACROSS_PROFILES) ?: false,
         pkgInfo.firstInstallTime, pkgInfo.lastUpdateTime
     )
 }
@@ -375,7 +384,8 @@ fun filterApp(app: AppChooserEntry, filter: AppChooserFilter, query: String): Bo
             (query.isEmpty() || searchInString(query, app.info.name) ||
                     searchInString(query, app.info.label)) &&
             filterItem(filter.installed, app.info.flags and ApplicationInfo.FLAG_INSTALLED != 0) &&
-            (!filter.usesInternet || app.internet)
+            (!filter.usesInternet || app.internet) &&
+            (!filter.crossProfile || app.crossProfile)
 }
 
 @Composable

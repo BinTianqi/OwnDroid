@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bintianqi.owndroid.R
+import com.bintianqi.owndroid.ui.ListTopText
 import com.bintianqi.owndroid.ui.NavIcon
 import com.bintianqi.owndroid.ui.TopBarSearchTextField
 import com.bintianqi.owndroid.ui.navigation.Destination
@@ -191,14 +192,7 @@ fun AppChooserScreen(
             }
             item {
                 if (packages.isNotEmpty() && filteredPackages.isEmpty()) {
-                    Text(
-                        stringResource(R.string.no_matching_apps),
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 6.dp)
-                            .alpha(0.7F),
-                        textAlign = TextAlign.Center
-                    )
+                    ListTopText(R.string.no_matching_apps)
                 }
             }
             items(sortedPackages, { it.info.name }) { app ->

@@ -480,15 +480,20 @@ fun TopBarSearchTextField(
 }
 
 @Composable
-fun NoneText() {
+fun ListTopText(text: Int) {
     Text(
-        stringResource(R.string.none),
+        stringResource(text),
         Modifier
             .fillMaxWidth()
             .padding(top = 5.dp)
             .alpha(0.7F),
         textAlign = TextAlign.Center
     )
+}
+
+@Composable
+fun NoneText() {
+    ListTopText(R.string.none)
 }
 
 @Composable

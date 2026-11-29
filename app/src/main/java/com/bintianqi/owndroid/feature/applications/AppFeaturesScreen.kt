@@ -69,6 +69,7 @@ import com.bintianqi.owndroid.feature.ApplicationStateFeatures
 import com.bintianqi.owndroid.ui.CancelTextButton
 import com.bintianqi.owndroid.ui.FeatureEntryItem
 import com.bintianqi.owndroid.ui.FullWidthRadioButtonItem
+import com.bintianqi.owndroid.ui.ListTopText
 import com.bintianqi.owndroid.ui.MyLazyScaffold
 import com.bintianqi.owndroid.ui.MyScaffold
 import com.bintianqi.owndroid.ui.NavIcon
@@ -699,6 +700,11 @@ fun PackageFunctionScreen(
                         stringResource(R.string.loading), Modifier.fillMaxWidth(),
                         textAlign = TextAlign.Center
                     )
+                }
+            }
+            item {
+                if (!listView && allPackages.isNotEmpty() && displayedPackages.isEmpty()) {
+                    ListTopText(R.string.no_matching_apps)
                 }
             }
             items(displayedPackages, { it.name }) { app ->

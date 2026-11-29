@@ -413,6 +413,7 @@
     <string name="uninstall_blocked">Uninstall blocked</string>
     <string name="uc_disabled">User control disabled</string>
     <string name="uses_internet">Uses Internet</string>
+    <string name="cross_profile_interaction">Cross profile interaction</string>
     <string name="md_disabled">Metered data disabled</string>
     <string name="installed">Installed</string>
     <string name="no_matching_apps">No matching apps</string>

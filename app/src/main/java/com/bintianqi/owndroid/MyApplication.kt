@@ -7,6 +7,7 @@ import com.bintianqi.owndroid.feature.time_blocker.TimeBlockerService
 import com.bintianqi.owndroid.utils.DhizukuException
 import com.bintianqi.owndroid.utils.NotificationUtils
 import com.bintianqi.owndroid.utils.getPrivilegeStatus
+import com.bintianqi.owndroid.utils.setDefaultAffiliationID
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -33,6 +34,7 @@ class MyApplication : Application() {
             }
         }
         NotificationUtils.createChannels(this)
+        setDefaultAffiliationID(container.privilegeHelper, container.settingsRepo)
 
         // Move TOTP secret to settings.json
         try {

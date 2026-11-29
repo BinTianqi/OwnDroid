@@ -379,6 +379,7 @@
     <string name="uninstall_blocked">阻止卸载</string>
     <string name="uc_disabled">禁止用户控制</string>
     <string name="uses_internet">使用互联网</string>
+    <string name="cross_profile_interaction">跨资料交互</string>
     <string name="md_disabled">禁用按量计费流量</string>
     <string name="installed">已安装</string>
     <string name="no_matching_apps">没有符合条件的应用</string>
