@@ -112,7 +112,7 @@ class MainActivity : FragmentActivity() {
                 LaunchedEffect(Unit) {
                     if (!myApp.container.privilegeState.value.activated) {
                         backstack.add(Destination.WorkingModes(false))
-                        backstack.removeFirstOrNull()
+                        while (backstack.size > 1) backstack.removeFirstOrNull()
                     }
                 }
                 val blurMod = if (appLockDialog) {

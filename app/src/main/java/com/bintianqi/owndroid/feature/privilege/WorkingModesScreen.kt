@@ -83,9 +83,12 @@ fun WorkModesScreen(
     var operationSucceed by rememberSaveable { mutableStateOf(false) }
     var resultText by rememberSaveable { mutableStateOf("") }
     fun handleResult(succeeded: Boolean, output: String?) {
-        operationSucceed = succeeded
-        resultText = output ?: ""
-        dialog = WorkingModeDialog.Result
+        // Dismiss timeout result if there's already a result
+        if (dialog != WorkingModeDialog.Result) {
+            operationSucceed = succeeded
+            resultText = output ?: ""
+            dialog = WorkingModeDialog.Result
+        }
     }
     LaunchedEffect(Unit) {
         vm.getPrivilegeState()
