@@ -91,6 +91,7 @@ gradle.taskGraph.whenReady {
 }
 
 dependencies {
+    compileOnly(project(":hidden-api"))
     coreLibraryDesugaring(libs.android.desugar)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))

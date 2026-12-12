@@ -7,6 +7,7 @@ composeBom = "2026.09.00"
 lifecycle = "2.11.0"
 accompanist-drawablepainter = "0.37.3"
 accompanist-permissions = "0.37.3"
+annotation = "1.11.0"
 shizuku = "13.1.5"
 fragment = "1.9.1"
 dhizuku = "2.7.0"
@@ -28,6 +29,7 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose" }
 androidx-lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 androidx-material3 = { module = "androidx.compose.material3:material3" }
 androidx-fragment = { group = "androidx.fragment", name = "fragment", version.ref = "fragment" }
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "annotation" }
 material-icons-core = { group = "androidx.compose.material", name = "material-icons-core" }
 
 androidx-nav3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "nav3" }
@@ -56,5 +58,6 @@ kgp = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.r
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
