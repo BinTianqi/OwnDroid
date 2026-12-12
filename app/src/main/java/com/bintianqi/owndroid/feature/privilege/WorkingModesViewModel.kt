@@ -8,10 +8,11 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
+import android.os.ParcelFileDescriptor
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.bintianqi.owndroid.ActivationService
+import com.bintianqi.owndroid.ActivationMain
 import com.bintianqi.owndroid.IActivationService
 import com.bintianqi.owndroid.MyApplication
 import com.bintianqi.owndroid.PrivilegeHelper
@@ -31,6 +32,8 @@ import com.topjohnwu.superuser.ipc.RootService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import moe.shizuku.server.IShizukuService
 import rikka.shizuku.Shizuku
 
 class WorkingModesViewModel(
@@ -50,7 +53,12 @@ class WorkingModesViewModel(
 
     fun activateDoByShizuku(callback: (Boolean, String?) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            useShizuku({ it.activateDeviceOwner() }, callback)
+            useShizuku(
+                "CLASSPATH='${application.packageCodePath}' /system/bin/app_process /system/bin " +
+                        "--nice-name=${application.packageName}:activation " +
+                        ActivationMain::class.java.name,
+                callback
+            )
         }
     }
 
@@ -122,7 +130,7 @@ class WorkingModesViewModel(
 
     fun activateOrgProfileByShizuku(callback: (Boolean, String?) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            useShizuku({ it.execute(activateOrgProfileCommand) }, callback)
+            useShizuku(activateOrgProfileCommand, callback)
         }
     }
 
@@ -159,27 +167,37 @@ class WorkingModesViewModel(
         handlePrivilegeChange(application, ps.value, ph, sr)
     }
 
-    private fun useShizuku(
-        callback: (IActivationService) -> Bundle?, resultCallback: (Boolean, String?) -> Unit
-    ) {
-        val cn = ComponentName(application, ActivationService::class.java)
-        val shizukuArgs = Shizuku.UserServiceArgs(cn)
-            .daemon(false)
-            .processNameSuffix("shizuku-service")
-            .debuggable(false)
-            .version(1)
-        val connection = ActivationServiceConnection(callback, resultCallback) {
-            Shizuku.unbindUserService(shizukuArgs, it, true)
+    /**
+     * Runs [command] in a shell started by Shizuku, asking for Shizuku's permission first if
+     * needed. Not a Shizuku user service, see [ActivationMain].
+     */
+    private fun useShizuku(command: String, resultCallback: (Boolean, String?) -> Unit) {
+        fun start() = viewModelScope.launch(Dispatchers.IO) {
+            val result = try {
+                runShizukuCommand(command)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
+            withContext(Dispatchers.Main) {
+                if (result == null) {
+                    resultCallback(false, application.getString(R.string.failed))
+                } else {
+                    val succeed = result.first == 0
+                    if (succeed) updateStatus()
+                    resultCallback(succeed, result.second)
+                }
+            }
         }
         try {
             if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                Shizuku.bindUserService(shizukuArgs, connection)
+                start()
             } else if (Shizuku.shouldShowRequestPermissionRationale()) {
                 resultCallback(false, application.getString(R.string.permission_denied))
             } else {
                 fun requestPermissionResultListener(requestCode: Int, grantResult: Int) {
                     if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                        Shizuku.bindUserService(shizukuArgs, connection)
+                        start()
                     } else {
                         resultCallback(false, application.getString(R.string.permission_denied))
                     }
@@ -192,5 +210,19 @@ class WorkingModesViewModel(
             e.printStackTrace()
             resultCallback(false, application.getString(R.string.failed))
         }
+    }
+
+    /** Returns the exit code and the combined output of [command], run by Shizuku's shell. */
+    private fun runShizukuCommand(command: String): Pair<Int, String> {
+        val process = IShizukuService.Stub.asInterface(Shizuku.getBinder())
+            .newProcess(arrayOf("sh", "-c", "{ $command; } 2>&1"), null, null)
+        ParcelFileDescriptor.AutoCloseOutputStream(process.outputStream).close()
+        val output = ParcelFileDescriptor.AutoCloseInputStream(process.inputStream).use {
+            it.readBytes().decodeToString()
+        }
+        val error = ParcelFileDescriptor.AutoCloseInputStream(process.errorStream).use {
+            it.readBytes().decodeToString()
+        }
+        return process.waitFor() to (output + error).trim()
     }
 }
