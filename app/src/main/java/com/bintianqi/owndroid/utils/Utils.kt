@@ -182,7 +182,7 @@ fun registerPackageRemovedReceiver(
 fun parsePackageNames(input: String) = input.lines().filter { it.isNotEmpty() }
 
 val getInstalledAppsFlags =
-    if(VERSION.SDK_INT >= 24) PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES else 0
+    PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES
 
 fun searchInString(query: String, content: String)
         = query.split(' ').all { content.contains(it, true) }

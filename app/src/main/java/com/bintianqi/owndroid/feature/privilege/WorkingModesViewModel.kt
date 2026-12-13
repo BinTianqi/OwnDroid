@@ -46,7 +46,6 @@ class WorkingModesViewModel(
         ps.value = getPrivilegeStatus(dpm, dar, ph.dhizuku)
     }
 
-    @RequiresApi(24)
     fun isCreatingWorkProfileAllowed(): Boolean {
         return ph.myDpm.isProvisioningAllowed(DevicePolicyManager.ACTION_PROVISION_MANAGED_PROFILE)
     }
@@ -164,7 +163,7 @@ class WorkingModesViewModel(
         } else {
             if (ps.value.device) {
                 ph.myDpm.clearDeviceOwnerApp(application.packageName)
-            } else if (Build.VERSION.SDK_INT >= 24) {
+            } else {
                 ph.myDpm.clearProfileOwner(MyAdminComponent)
             }
         }

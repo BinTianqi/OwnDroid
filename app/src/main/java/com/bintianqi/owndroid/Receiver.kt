@@ -31,9 +31,7 @@ class Receiver : DeviceAdminReceiver() {
 
     override fun onSecurityLogsAvailable(context: Context, intent: Intent) {
         super.onSecurityLogsAvailable(context, intent)
-        if (VERSION.SDK_INT >= 24) {
-            retrieveSecurityLogs(context.applicationContext as MyApplication)
-        }
+        retrieveSecurityLogs(context.applicationContext as MyApplication)
     }
 
     override fun onPasswordChanged(context: Context, intent: Intent, userHandle: UserHandle) {

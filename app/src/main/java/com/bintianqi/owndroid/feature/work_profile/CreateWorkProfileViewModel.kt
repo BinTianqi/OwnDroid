@@ -26,12 +26,10 @@ class CreateWorkProfileViewModel : ViewModel() {
                 )
             }
         }
-        if (VERSION.SDK_INT >= 24) {
-            intent.putExtra(
-                DevicePolicyManager.EXTRA_PROVISIONING_SKIP_ENCRYPTION,
-                options.skipEncrypt
-            )
-        }
+        intent.putExtra(
+            DevicePolicyManager.EXTRA_PROVISIONING_SKIP_ENCRYPTION,
+            options.skipEncrypt
+        )
         if (VERSION.SDK_INT >= 33) {
             intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_ALLOW_OFFLINE, options.offline)
         }

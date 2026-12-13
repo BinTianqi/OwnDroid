@@ -4,7 +4,6 @@ import android.app.admin.SecurityLog
 import android.database.DatabaseUtils
 import android.database.sqlite.SQLiteDatabase
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.core.database.getStringOrNull
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.ClassDiscriminatorMode
@@ -17,7 +16,6 @@ class SecurityLoggingRepository(val database: SQLiteDatabase) {
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    @RequiresApi(24)
     fun writeSecurityLogs(events: List<SecurityLog.SecurityEvent>) {
         val json = Json {
             classDiscriminatorMode = ClassDiscriminatorMode.NONE
@@ -88,7 +86,6 @@ class SecurityLoggingRepository(val database: SQLiteDatabase) {
     }
 
     @OptIn(ExperimentalSerializationApi::class)
-    @RequiresApi(24)
     fun exportPRSecurityLogs(logs: List<SecurityLog.SecurityEvent>, stream: OutputStream) {
         val bw = stream.bufferedWriter()
         bw.write("[")

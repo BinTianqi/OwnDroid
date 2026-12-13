@@ -76,7 +76,6 @@ class NetworkViewModel(
     val alwaysOnVpnPackageState = MutableStateFlow("")
     val alwaysOnVpnLockdownState = MutableStateFlow(false)
 
-    @RequiresApi(24)
     fun getAlwaysOnVpnPackage() = ph.safeDpmCall {
         alwaysOnVpnPackageState.value = dpm.getAlwaysOnVpnPackage(dar) ?: ""
     }
@@ -94,7 +93,6 @@ class NetworkViewModel(
         alwaysOnVpnLockdownState.value = state
     }
 
-    @RequiresApi(24)
     fun applyAlwaysOnVpn() = ph.safeDpmCall {
         val result = try {
             dpm.setAlwaysOnVpnPackage(
@@ -107,7 +105,6 @@ class NetworkViewModel(
         toastChannel.sendStatus(result)
     }
 
-    @RequiresApi(24)
     fun clearAlwaysOnVpnConfig() = ph.safeDpmCall {
         dpm.setAlwaysOnVpnPackage(dar, null, false)
         alwaysOnVpnPackageState.value = ""

@@ -59,7 +59,7 @@ val SystemFeatures = listOf(
     FeatureEntry(
         Destination.HardwareMonitor,
         R.string.hardware_monitor, R.drawable.memory_fill0,
-        { version >= 24 && device && !dhizuku },
+        { device && !dhizuku },
         setOf(
             R.string.cpu_temp, R.string.gpu_temp, R.string.skin_temp, R.string.fan_speeds,
             R.string.cpu_usages
@@ -77,7 +77,7 @@ val SystemFeatures = listOf(
     FeatureEntry(
         Destination.BugReport,
         R.string.bug_report, R.drawable.bug_report_fill0,
-        { version >= 24 && device && (version < 28 || affiliated) }
+        { device && (version < 28 || affiliated) }
     ),
     FeatureEntry(
         Destination.Time, R.string.time, R.drawable.schedule_fill0,
@@ -143,7 +143,7 @@ val SystemFeatures = listOf(
     FeatureEntry(
         Destination.OrgName,
         R.string.org_name, R.drawable.corporate_fare_fill0,
-        { (version >= 24 && profile) || (version >= 26 && device) }
+        { profile || (version >= 26 && device) }
     ),
     FeatureEntry(
         Destination.OrgId,
@@ -160,14 +160,13 @@ val SystemFeatures = listOf(
     FeatureEntry(
         Destination.LockScreenInfo,
         R.string.lock_screen_info, R.drawable.screen_lock_portrait_fill0,
-        { version >= 24 && (device || org) },
+        { device || org },
         setOf(R.string.info_lock_screen_info)
     ),
     FeatureEntry(
         Destination.SupportMessage,
         R.string.support_messages, R.drawable.chat_fill0,
-        { version >= 24 },
-        setOf(
+        keywords = setOf(
             R.string.short_support_msg, R.string.info_short_support_message,
             R.string.long_support_msg, R.string.info_long_support_message
         )
@@ -234,8 +233,7 @@ val NetworkFeatures = listOf(
     FeatureEntry(
         Destination.AlwaysOnVpn,
         R.string.always_on_vpn, R.drawable.vpn_key_fill0,
-        { version >= 24 },
-        setOf(R.string.info_always_on_vpn)
+        keywords = setOf(R.string.info_always_on_vpn)
     ),
     FeatureEntry(
         Destination.RecommendedGlobalProxy,
@@ -288,8 +286,7 @@ val ApplicationStateFeatures = listOf(
     FeatureEntry(
         Destination.Suspend,
         R.string.suspend, R.drawable.block_fill0,
-        { version >= 24 },
-        setOf(R.string.info_suspend_app)
+        keywords = setOf(R.string.info_suspend_app)
     ),
     FeatureEntry(
         Destination.Hide,
@@ -403,7 +400,7 @@ val UserFeatures = listOf(
     FeatureEntry(
         Destination.CreateUser,
         R.string.create_user, R.drawable.person_add_fill0,
-        { version >= 24 && device }
+        { device }
     ),
     FeatureEntry(
         Destination.ChangeUsername,

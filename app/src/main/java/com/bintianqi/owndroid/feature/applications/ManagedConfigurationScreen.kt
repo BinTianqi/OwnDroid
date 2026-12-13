@@ -32,7 +32,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -81,7 +80,6 @@ import com.bintianqi.owndroid.utils.searchInString
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManagedConfigurationScreen(
     vm: ManagedConfigurationViewModel, navigateUp: () -> Unit, navigate: (Destination) -> Unit
@@ -517,7 +515,6 @@ fun ManagedConfigurationValueEditorScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ManagedConfigurationListEditorScreen(
     vm: ManagedConfigurationViewModel, defaultId: String, navigateUp: () -> Unit

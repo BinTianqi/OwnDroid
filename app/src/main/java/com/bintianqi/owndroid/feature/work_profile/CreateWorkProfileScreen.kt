@@ -63,7 +63,7 @@ fun CreateWorkProfileScreen(
                 }
             }
         }
-        if (VERSION.SDK_INT >= 24) FullWidthCheckBoxItem(
+        FullWidthCheckBoxItem(
             R.string.skip_encryption, skipEncrypt
         ) { skipEncrypt = it }
         if (VERSION.SDK_INT >= 33) FullWidthCheckBoxItem(

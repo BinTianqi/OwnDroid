@@ -21,7 +21,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
@@ -53,7 +52,6 @@ import com.bintianqi.owndroid.utils.adaptiveInsets
 import com.bintianqi.owndroid.utils.formatDate
 import com.bintianqi.owndroid.utils.popToast
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CaCertScreen(
     vm: CaCertViewModel, onNavigateUp: () -> Unit

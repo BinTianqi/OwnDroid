@@ -40,7 +40,6 @@ class AppFeaturesViewModel(
 
     val suspendedPackages = MutableStateFlow(emptyList<String>())
 
-    @RequiresApi(24)
     fun getSuspendedPackages() {
         viewModelScope.launch(Dispatchers.IO) {
             ph.safeDpmCall {
@@ -52,7 +51,6 @@ class AppFeaturesViewModel(
         }
     }
 
-    @RequiresApi(24)
     fun setPackageSuspended(packages: List<String>, status: Boolean) = ph.safeDpmCall {
         val failedPackages = dpm.setPackagesSuspended(dar, packages.toTypedArray(), status)
         suspendedPackages.update { list ->

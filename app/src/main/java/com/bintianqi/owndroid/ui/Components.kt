@@ -29,7 +29,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -63,10 +62,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.bintianqi.owndroid.utils.HorizontalPadding
 import com.bintianqi.owndroid.R
 import com.bintianqi.owndroid.feature.FeatureEntry
 import com.bintianqi.owndroid.ui.navigation.Destination
+import com.bintianqi.owndroid.utils.HorizontalPadding
 import com.bintianqi.owndroid.utils.PrivilegeStatus
 import com.bintianqi.owndroid.utils.adaptiveInsets
 import com.bintianqi.owndroid.utils.isValidPackageName
@@ -296,7 +295,6 @@ fun Notes(@StringRes strID: Int, horizonPadding: Dp = 0.dp) {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyScaffold(
     @StringRes title: Int,
@@ -331,7 +329,6 @@ fun MyScaffold(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyLazyScaffold(
     @StringRes title: Int,
@@ -361,7 +358,6 @@ fun MyLazyScaffold(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MySmallTitleScaffold(
     @StringRes title: Int,

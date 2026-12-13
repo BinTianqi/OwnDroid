@@ -22,7 +22,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -67,7 +66,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.util.TimeZone
 
-@OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(28)
 @Composable
 fun TimeScreen(vm: TimeViewModel, onNavigateUp: () -> Unit) {
@@ -149,7 +147,6 @@ private fun ChangeTimeScreen(vm: TimeViewModel) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChangeTimeScreenContent(setTime: (Long, Boolean) -> Unit) {
     var picker by rememberSaveable { mutableIntStateOf(0) } //0:None, 1:DatePicker, 2:TimePicker

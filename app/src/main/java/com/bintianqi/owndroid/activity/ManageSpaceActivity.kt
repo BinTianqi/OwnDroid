@@ -1,6 +1,5 @@
 package com.bintianqi.owndroid.activity
 
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,7 +10,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.core.content.edit
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bintianqi.owndroid.MyApplication
@@ -63,13 +61,7 @@ class ManageSpaceActivity: FragmentActivity() {
         filesDir.deleteRecursively()
         cacheDir.deleteRecursively()
         codeCacheDir.deleteRecursively()
-        if(Build.VERSION.SDK_INT >= 24) {
-            dataDir.resolve("databases").deleteRecursively()
-            dataDir.resolve("shared_prefs").deleteRecursively()
-        } else {
-            val sharedPref = applicationContext.getSharedPreferences("data", MODE_PRIVATE)
-            sharedPref.edit(true) { clear() }
-        }
+        dataDir.resolve("databases").deleteRecursively()
         this.showOperationResultToast(true)
         finish()
         exitProcess(0)

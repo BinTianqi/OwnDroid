@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -30,7 +29,6 @@ import com.bintianqi.owndroid.ui.navigation.Destination
 import com.bintianqi.owndroid.utils.BottomPadding
 import com.bintianqi.owndroid.utils.adaptiveInsets
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SearchScreen(vm: SearchViewModel, navigateUp: () -> Unit, navigate: (Destination) -> Unit) {
     val query by vm.queryState.collectAsState()

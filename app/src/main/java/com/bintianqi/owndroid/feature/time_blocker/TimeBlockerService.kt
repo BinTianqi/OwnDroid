@@ -7,7 +7,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
-import androidx.annotation.RequiresApi
 import androidx.core.app.NotificationCompat
 import com.bintianqi.owndroid.MyApplication
 import com.bintianqi.owndroid.R
@@ -24,7 +23,6 @@ import java.time.LocalDate
 import java.util.Calendar
 import java.util.Collections
 
-@RequiresApi(24)
 class TimeBlockerService : Service() {
     private val coroutineScope = CoroutineScope(Dispatchers.IO)
     private var pollingJob: Job? = null

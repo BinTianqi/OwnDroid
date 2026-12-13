@@ -55,7 +55,7 @@ class AppDetailsViewModel(
 
     private fun getStatus() = ph.safeDpmCall {
         uiState.value = AppDetailsUiState(
-            if (VERSION.SDK_INT >= 24) dpm.isPackageSuspended(dar, packageName) else false,
+            dpm.isPackageSuspended(dar, packageName),
             dpm.isApplicationHidden(dar, packageName),
             dpm.isUninstallBlocked(dar, packageName),
             if (VERSION.SDK_INT >= 30) packageName in dpm.getUserControlDisabledPackages(dar)
@@ -68,7 +68,6 @@ class AppDetailsViewModel(
         )
     }
 
-    @RequiresApi(24)
     fun setSuspended(status: Boolean) = ph.safeDpmCall {
         try {
             dpm.setPackagesSuspended(dar, arrayOf(packageName), status)

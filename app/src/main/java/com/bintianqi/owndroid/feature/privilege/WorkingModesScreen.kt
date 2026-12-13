@@ -26,7 +26,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.colorScheme
@@ -72,7 +71,6 @@ private enum class WorkingModeDialog {
     Deactivate
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WorkModesScreen(
     vm: WorkingModesViewModel, params: Destination.WorkingModes, onNavigateUp: () -> Unit,
@@ -186,7 +184,7 @@ fun WorkModesScreen(
                 }
             }
             if (
-                privilege.work || (VERSION.SDK_INT < 24 || vm.isCreatingWorkProfileAllowed())
+                privilege.work || vm.isCreatingWorkProfileAllowed()
             ) {
                 WorkingModeItem(R.string.work_profile, privilege.work) {
                     if (!privilege.work) onNavigate(Destination.CreateWorkProfile)

@@ -106,7 +106,6 @@ fun PrivateDnsScreen(
     }
 }
 
-@RequiresApi(24)
 @Composable
 fun AlwaysOnVpnPackageScreen(
     vm: NetworkViewModel, chosenPackage: Channel<String>, onChoosePackage: () -> Unit,

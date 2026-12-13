@@ -1,7 +1,6 @@
 package com.bintianqi.owndroid.feature.user_restriction
 
 import android.os.Build
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +49,6 @@ import com.bintianqi.owndroid.ui.navigation.Destination
 import com.bintianqi.owndroid.utils.BottomPadding
 import com.bintianqi.owndroid.utils.HorizontalPadding
 
-@RequiresApi(24)
 @Composable
 fun UserRestrictionScreen(
     vm: UserRestrictionViewModel, onNavigateUp: () -> Unit, onNavigate: (Destination) -> Unit
@@ -94,7 +92,6 @@ fun UserRestrictionScreen(
     }
 }
 
-@RequiresApi(24)
 @Composable
 fun UserRestrictionOptionsScreen(
     args: Destination.UserRestrictionOptions, vm: UserRestrictionViewModel,
@@ -169,7 +166,6 @@ fun UserRestrictionOptionsScreen(
     }
 }
 
-@RequiresApi(24)
 @Composable
 fun UserRestrictionEditorScreen(
     vm: UserRestrictionViewModel, onNavigateUp: () -> Unit

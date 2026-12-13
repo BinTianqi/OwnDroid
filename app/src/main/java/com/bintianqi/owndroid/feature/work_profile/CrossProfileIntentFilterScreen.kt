@@ -28,7 +28,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -238,7 +237,6 @@ fun CrossProfileIntentFilterScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddCrossProfileIntentFilterScreen(
     params: Destination.AddCrossProfileIntentFilter,
@@ -337,7 +335,6 @@ fun AddCrossProfileIntentFilterScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CrossProfileIntentFilterPresetsScreen(
     vm: CrossProfileIntentFilterViewModel, navigateUp: () -> Unit

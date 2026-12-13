@@ -92,7 +92,6 @@ fun SystemScreen(
     }
 }
 
-@RequiresApi(24)
 @Composable
 fun RebootDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
     AlertDialog(
@@ -110,7 +109,6 @@ fun RebootDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
     )
 }
 
-@RequiresApi(24)
 @Composable
 fun BugReportDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
     AlertDialog(
@@ -129,7 +127,6 @@ fun BugReportDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
     )
 }
 
-@RequiresApi(24)
 @Composable
 fun OrgNameDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
     val input by vm.orgNameState.collectAsState()
@@ -445,7 +442,6 @@ fun DeviceInfoScreen(
     )
 }
 
-@RequiresApi(24)
 @Composable
 fun SupportMessageScreen(
     vm: SystemViewModel, onNavigateUp: () -> Unit
@@ -720,7 +716,6 @@ fun WipeDataScreen(
     }
 }
 
-@RequiresApi(24)
 @Composable
 fun LockScreenInfoScreen(
     vm: SystemViewModel, onNavigateUp: () -> Unit

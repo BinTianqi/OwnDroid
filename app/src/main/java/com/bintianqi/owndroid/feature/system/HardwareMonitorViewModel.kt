@@ -1,7 +1,6 @@
 package com.bintianqi.owndroid.feature.system
 
 import android.os.HardwarePropertiesManager
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bintianqi.owndroid.MyApplication
@@ -21,7 +20,6 @@ class HardwareMonitorViewModel(val application: MyApplication) : ViewModel() {
 
     lateinit var job: Job
 
-    @RequiresApi(24)
     fun startHardwareMonitor() {
         job = viewModelScope.launch {
             val hpm = application.getSystemService(HardwarePropertiesManager::class.java)

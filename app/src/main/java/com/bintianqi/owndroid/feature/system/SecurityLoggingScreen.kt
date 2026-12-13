@@ -2,7 +2,6 @@ package com.bintianqi.owndroid.feature.system
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
@@ -31,7 +30,6 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-@RequiresApi(24)
 @Composable
 fun SecurityLoggingScreen(
     vm: SecurityLoggingViewModel, onNavigateUp: () -> Unit

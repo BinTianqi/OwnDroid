@@ -21,7 +21,6 @@ import com.bintianqi.owndroid.utils.getPrivilegeStatus
 import com.bintianqi.owndroid.utils.plusOrMinus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -52,7 +51,7 @@ class UsersViewModel(
     fun getUserInformation() = ph.safeDpmCall {
         val uh = Binder.getCallingUserHandle()
         userInformationState.value = UserInformation(
-            if (VERSION.SDK_INT >= 24) UserManager.supportsMultipleUsers() else false,
+            UserManager.supportsMultipleUsers(),
             if (VERSION.SDK_INT >= 31) UserManager.isHeadlessSystemUserMode() else false,
             um.isSystemUser,
             if (VERSION.SDK_INT >= 34) um.isAdminUser else false,
@@ -88,7 +87,7 @@ class UsersViewModel(
     }
 
     fun createUserOperationShortcut(type: UserOperationType, id: Int, isUserId: Boolean) {
-        val serial = if (isUserId && VERSION.SDK_INT >= 24) {
+        val serial = if (isUserId) {
             um.getSerialNumberForUser(UserHandle.getUserHandleForUid(id * 100000))
         } else id
         val result = ShortcutUtils.pinUserOperationShortcut(
@@ -109,7 +108,6 @@ class UsersViewModel(
         }
     }
 
-    @RequiresApi(24)
     fun createUser(
         name: String, flags: Int, callback: (CreateUserResult) -> Unit
     ) {

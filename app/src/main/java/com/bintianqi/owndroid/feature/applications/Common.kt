@@ -344,9 +344,7 @@ fun getAppStatus(
     } catch (_: Exception) {}
     try {
         ph.safeDpmCall {
-            if (Build.VERSION.SDK_INT >= 24) {
-                suspended = dpm.isPackageSuspended(dar, packageName)
-            }
+            suspended = dpm.isPackageSuspended(dar, packageName)
             hidden = dpm.isApplicationHidden(dar, packageName)
             ub = dpm.isUninstallBlocked(dar, packageName)
             if (Build.VERSION.SDK_INT >= 30) {

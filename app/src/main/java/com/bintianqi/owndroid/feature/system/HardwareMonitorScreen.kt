@@ -1,7 +1,6 @@
 package com.bintianqi.owndroid.feature.system
 
 import android.os.HardwarePropertiesManager
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,7 +22,6 @@ import com.bintianqi.owndroid.R
 import com.bintianqi.owndroid.ui.MyScaffold
 import kotlin.math.roundToLong
 
-@RequiresApi(24)
 @Composable
 fun HardwareMonitorScreen(
     vm: HardwareMonitorViewModel, onNavigateUp: () -> Unit

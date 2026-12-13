@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -187,7 +186,7 @@ fun UserInfoScreen(vm: UsersViewModel, onNavigateUp: () -> Unit) {
         vm.getUserInformation()
     }
     MyScaffold(R.string.user_info, onNavigateUp, 0.dp) {
-        if (VERSION.SDK_INT >= 24) InfoItem(R.string.support_multiuser, info.multiUser.yesOrNo)
+        InfoItem(R.string.support_multiuser, info.multiUser.yesOrNo)
         if (VERSION.SDK_INT >= 31) InfoItem(
             R.string.headless_system_user_mode, info.headless.yesOrNo, true
         ) { infoDialog = 1 }
@@ -214,7 +213,6 @@ fun UserInfoScreen(vm: UsersViewModel, onNavigateUp: () -> Unit) {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserOperationScreen(
     vm: UsersViewModel, onNavigateUp: () -> Unit
@@ -238,7 +236,7 @@ fun UserOperationScreen(
         if (VERSION.SDK_INT >= 28) vm.getUserIdentifiers()
     }
     MyScaffold(R.string.user_operation, onNavigateUp) {
-        if (VERSION.SDK_INT >= 24) SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SegmentedButton(
                 !useUserId,
                 {
@@ -369,7 +367,6 @@ fun UserOperationScreen(
     )
 }
 
-@RequiresApi(24)
 @Composable
 fun CreateUserScreen(
     vm: UsersViewModel, onNavigateUp: () -> Unit

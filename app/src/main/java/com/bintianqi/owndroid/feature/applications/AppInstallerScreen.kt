@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,7 +61,6 @@ import com.bintianqi.owndroid.utils.parsePackageInstallerMessage
 import kotlinx.coroutines.launch
 import java.net.URLDecoder
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppInstaller(
     vm: AppInstallerViewModel
