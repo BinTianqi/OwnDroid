@@ -17,6 +17,7 @@ import com.bintianqi.owndroid.utils.PrivilegeStatus
 import com.bintianqi.owndroid.utils.ShortcutUtils
 import com.bintianqi.owndroid.utils.ToastChannel
 import com.bintianqi.owndroid.utils.doUserOperationWithContext
+import com.bintianqi.owndroid.utils.getPrivilegeStatus
 import com.bintianqi.owndroid.utils.plusOrMinus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +27,7 @@ import kotlinx.coroutines.launch
 
 class UsersViewModel(
     val application: MyApplication, val ph: PrivilegeHelper, val toastChannel: ToastChannel,
-    val settingsRepo: SettingsRepository, val privilegeState: StateFlow<PrivilegeStatus>
+    val settingsRepo: SettingsRepository, val privilegeState: MutableStateFlow<PrivilegeStatus>
 ) : ViewModel() {
 
     fun getShowUnavailableFeatures(): Boolean {
@@ -149,6 +150,7 @@ class UsersViewModel(
     @RequiresApi(26)
     fun applyAffiliationIds() = ph.safeDpmCall {
         dpm.setAffiliationIds(dar, affiliationIdsState.value.toSet())
+        privilegeState.value = getPrivilegeStatus(dpm, dar, ph.dhizuku)
         toastChannel.sendStatus(true)
     }
 

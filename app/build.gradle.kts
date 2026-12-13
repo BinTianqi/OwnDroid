@@ -16,7 +16,11 @@ android {
         }
     }
     namespace = "com.bintianqi.owndroid"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     buildToolsVersion = "37.0.0"
 
     lint.checkReleaseBuilds = false
@@ -24,7 +28,7 @@ android {
 
     defaultConfig {
         applicationId = "com.bintianqi.owndroid"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
         versionCode = 49
         val versionSha = project.findProperty("VersionSha")
@@ -76,11 +80,6 @@ composeCompiler {
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_11
-    }
-    sourceSets {
-        all {
-            languageSettings.optIn("kotlinx.serialization.ExperimentalSerializationApi")
-        }
     }
 }
 
