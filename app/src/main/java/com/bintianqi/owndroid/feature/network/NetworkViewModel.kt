@@ -54,7 +54,7 @@ class NetworkViewModel(
         privateDnsHostState.value = host
     }
 
-    @Suppress("PrivateApi")
+    @Suppress("SoonBlockedPrivateApi")
     @RequiresApi(29)
     fun applyPrivateDnsConf() = ph.safeDpmCall {
         val result = try {

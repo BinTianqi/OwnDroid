@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme.typography
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -27,8 +25,8 @@ fun HardwareMonitorScreen(
     vm: HardwareMonitorViewModel, onNavigateUp: () -> Unit
 ) {
     val properties by vm.propertiesState.collectAsState()
-    var refreshInterval by rememberSaveable { mutableFloatStateOf(1F) }
-    val refreshIntervalMs = (refreshInterval * 1000).roundToLong()
+    val intervalSliderState = rememberSliderState(1F, 14, 0.5F..2F)
+    val refreshIntervalMs = (intervalSliderState.value * 1000).roundToLong()
     LaunchedEffect(Unit) {
         vm.startHardwareMonitor()
     }
@@ -37,10 +35,10 @@ fun HardwareMonitorScreen(
             stringResource(R.string.refresh_interval), Modifier.padding(top = 8.dp, bottom = 4.dp),
             style = typography.titleLarge
         )
-        Slider(refreshInterval, {
-            refreshInterval = it
+        Slider(intervalSliderState, {
+            intervalSliderState.value = it
             vm.setRefreshInterval(it)
-        }, valueRange = 0.5F..2F, steps = 14)
+        })
         Text("${refreshIntervalMs}ms")
         Spacer(Modifier.padding(vertical = 10.dp))
         properties.temperatures.forEach { tempMapItem ->

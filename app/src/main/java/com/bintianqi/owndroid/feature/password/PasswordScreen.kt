@@ -23,11 +23,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,7 +46,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bintianqi.owndroid.R
@@ -276,10 +277,10 @@ fun ResetPasswordTokenScreen(
 
 @Composable
 fun ResetPasswordScreen(vm: PasswordViewModel, onNavigateUp: () -> Unit) {
-    var password by rememberSaveable { mutableStateOf("") }
     var token by rememberSaveable { mutableStateOf("") }
     var flags by rememberSaveable { mutableIntStateOf(0) }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    val passwordState = rememberTextFieldState()
+    val confirmPasswordState = rememberTextFieldState()
     MyScaffold(R.string.reset_password, onNavigateUp) {
         if (VERSION.SDK_INT >= 26) {
             OutlinedTextField(
@@ -290,25 +291,23 @@ fun ResetPasswordScreen(vm: PasswordViewModel, onNavigateUp: () -> Unit) {
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
             )
         }
-        OutlinedTextField(
-            password, { password = it },
+        OutlinedSecureTextField(
+            passwordState,
             Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.password)) },
-            isError = password.length in 1..3,
+            isError = passwordState.text.length in 1..3,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password, imeAction = ImeAction.Next
             ),
-            visualTransformation = PasswordVisualTransformation()
         )
-        OutlinedTextField(
-            confirmPassword, { confirmPassword = it },
+        OutlinedSecureTextField(
+            confirmPasswordState,
             Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.confirm_password)) },
-            isError = confirmPassword != password,
+            isError = confirmPasswordState.text != passwordState.text,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password, imeAction = ImeAction.Done
             ),
-            visualTransformation = PasswordVisualTransformation()
         )
         Spacer(Modifier.padding(vertical = 5.dp))
         CheckBoxItem(
@@ -322,10 +321,10 @@ fun ResetPasswordScreen(vm: PasswordViewModel, onNavigateUp: () -> Unit) {
         Spacer(Modifier.padding(vertical = 5.dp))
         Button(
             {
-                vm.resetPassword(password, token, flags)
+                vm.resetPassword(passwordState.text.toString(), token, flags)
             },
             Modifier.fillMaxWidth(),
-            password == confirmPassword,
+            passwordState.text.length !in 1..3 && confirmPasswordState.text == passwordState.text,
         ) {
             Text(stringResource(R.string.reset_password))
         }

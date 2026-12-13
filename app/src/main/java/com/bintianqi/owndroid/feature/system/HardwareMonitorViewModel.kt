@@ -25,7 +25,7 @@ class HardwareMonitorViewModel(val application: MyApplication) : ViewModel() {
             val hpm = application.getSystemService(HardwarePropertiesManager::class.java)
             while (true) {
                 val properties = HardwareProperties(
-                    temperatureTypes.map { (type, _) ->
+                    temperatureTypes.map { [type, _] ->
                         type to hpm.getDeviceTemperatures(
                             type, HardwarePropertiesManager.TEMPERATURE_CURRENT
                         ).toList()

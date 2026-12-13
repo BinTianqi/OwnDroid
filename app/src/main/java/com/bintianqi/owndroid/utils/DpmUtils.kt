@@ -33,7 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-@SuppressLint("PrivateApi")
+@SuppressLint("SoonBlockedPrivateApi")
 fun binderWrapperDevicePolicyManager(appContext: Context): DevicePolicyManager {
     val context = appContext.createPackageContext(Dhizuku.getOwnerComponent().packageName, Context.CONTEXT_IGNORE_SECURITY)
     val manager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
@@ -48,7 +48,7 @@ fun binderWrapperDevicePolicyManager(appContext: Context): DevicePolicyManager {
     return manager
 }
 
-@SuppressLint("PrivateApi")
+@SuppressLint("SoonBlockedPrivateApi")
 private fun binderWrapperPackageInstaller(appContext: Context): PackageInstaller {
     val context = appContext.createPackageContext(Dhizuku.getOwnerComponent().packageName, Context.CONTEXT_IGNORE_SECURITY)
     val installer = context.packageManager.packageInstaller

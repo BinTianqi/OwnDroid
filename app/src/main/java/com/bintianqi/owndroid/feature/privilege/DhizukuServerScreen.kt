@@ -119,7 +119,7 @@ private fun DhizukuClientCardContent(
                 "user_service" to "User service",
                 "delegated_scopes" to "Delegated scopes",
                 "other" to "Other"
-            ).forEach { (k, v) ->
+            ).forEach { [k, v] ->
                 Row(
                     Modifier.fillMaxWidth(), Arrangement.SpaceBetween,
                     Alignment.CenterVertically

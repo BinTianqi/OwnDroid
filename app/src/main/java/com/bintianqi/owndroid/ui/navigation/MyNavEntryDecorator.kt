@@ -140,7 +140,7 @@ private class EntryViewModel : ViewModel() {
     }
 
     override fun onCleared() {
-        owners.forEach { (_, store) -> store.clear() }
+        owners.forEach { [_, store] -> store.clear() }
     }
 }
 

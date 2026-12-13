@@ -93,7 +93,7 @@ class TimeBlockerRepository(private val database: SQLiteDatabase) {
         try {
             // Remove stale entries from previous days.
             database.delete("time_block_usage", "day_epoch != ?", arrayOf(dayEpoch.toString()))
-            for ((pkg, ms) in usage) {
+            for ([pkg, ms] in usage) {
                 val cv = ContentValues()
                 cv.put("package_name", pkg)
                 cv.put("used_ms", ms)

@@ -6,7 +6,7 @@ import android.database.sqlite.SQLiteDatabase
 /**
  * Because of compatibility issues, the `apps` column may or may not exist,
  * so we have to specify column names explicitly.
- * Also see comments in [MyDbHelper.onUpgrade].
+ * Also see comments in [com.bintianqi.owndroid.MyDbHelper.onUpgrade].
  */
 class AppGroupRepository(val database: SQLiteDatabase) {
     fun getAppGroups(): List<AppGroup> {

@@ -324,7 +324,7 @@ class TimeBlockerService : Service() {
             val elapsed = wallClockNow - lastPollWallClock
             if (elapsed > 0) {
                 synchronized(foregroundWallClockStart) {
-                    for ((pkg, startTime) in foregroundWallClockStart) {
+                    for ([pkg, startTime] in foregroundWallClockStart) {
                         usageTodayMs[pkg] = (usageTodayMs[pkg] ?: 0L) + (wallClockNow - startTime)
                     }
                     foregroundWallClockStart.clear()

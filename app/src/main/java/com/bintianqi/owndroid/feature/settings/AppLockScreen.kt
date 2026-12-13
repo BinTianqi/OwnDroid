@@ -15,13 +15,14 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -47,7 +48,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.bintianqi.owndroid.R
 import com.bintianqi.owndroid.ui.CancelTextButton
@@ -189,13 +189,13 @@ fun AppLockSettingsScreen(
         }
     }
     if (passwordDialog) {
-        var input by rememberSaveable { mutableStateOf("") }
-        var inputConfirm by rememberSaveable { mutableStateOf("") }
+        val passwordState = rememberTextFieldState()
+        val confirmState = rememberTextFieldState()
         AlertDialog(
             text = {
                 Column {
-                    OutlinedTextField(
-                        input, { input = it },
+                    OutlinedSecureTextField(
+                        passwordState,
                         Modifier
                             .fillMaxWidth()
                             .padding(bottom = 4.dp),
@@ -204,16 +204,14 @@ fun AppLockSettingsScreen(
                         supportingText = {
                             Text(stringResource(R.string.minimum_length_4))
                         },
-                        visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password, imeAction = ImeAction.Next
                         )
                     )
-                    OutlinedTextField(
-                        inputConfirm, { inputConfirm = it }, Modifier.fillMaxWidth(),
+                    OutlinedSecureTextField(
+                        confirmState, Modifier.fillMaxWidth(),
                         textStyle = MaterialTheme.typography.bodyLarge,
                         label = { Text(stringResource(R.string.confirm_password)) },
-                        visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password, imeAction = ImeAction.Done
                         )
@@ -222,8 +220,10 @@ fun AppLockSettingsScreen(
             },
             onDismissRequest = { passwordDialog = false },
             confirmButton = {
-                ConfirmTextButton(input.length >= 4 && input == inputConfirm) {
-                    vm.setPassword(input)
+                ConfirmTextButton(
+                    passwordState.text.length >= 4 && confirmState.text == passwordState.text
+                ) {
+                    vm.setPassword(passwordState.text.toString())
                     passwordDialog = false
                 }
             },

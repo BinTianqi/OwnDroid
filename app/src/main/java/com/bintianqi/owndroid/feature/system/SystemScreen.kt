@@ -300,7 +300,7 @@ fun ContentProtectionPolicyScreen(
             0 to R.string.not_controlled_by_policy,
             1 to R.string.disabled,
             2 to R.string.enabled
-        ).forEach { (id, string) ->
+        ).forEach { [id, string] ->
             FullWidthRadioButtonItem(string, policy == id) { vm.setContentProtectionPolicy(id) }
         }
         Notes(R.string.info_content_protection_policy, HorizontalPadding)

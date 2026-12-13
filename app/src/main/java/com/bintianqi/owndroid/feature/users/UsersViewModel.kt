@@ -66,7 +66,7 @@ class UsersViewModel(
 
     val secondaryUsersState = MutableStateFlow(emptyList<UserIdentifier>())
 
-    @Suppress("PrivateApi")
+    @Suppress("DiscouragedPrivateApi")
     @RequiresApi(28)
     fun getUserIdentifiers() = ph.safeDpmCall {
         secondaryUsersState.value = dpm.getSecondaryUsers(dar)?.mapNotNull {

@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextObfuscationMode
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.Card
@@ -26,6 +28,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,8 +49,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -64,7 +65,7 @@ fun AppLockDialog(
     val context = LocalContext.current
     val fm = LocalFocusManager.current
     val fr = remember { FocusRequester() }
-    var passwordInput by rememberSaveable { mutableStateOf("") }
+    val passwordState = rememberTextFieldState()
     var passwordError by rememberSaveable { mutableStateOf(false) }
     var showPassword by remember { mutableStateOf(false) }
     var totpInput by rememberSaveable { mutableStateOf("") }
@@ -78,7 +79,7 @@ fun AppLockDialog(
         }
     }
     fun unlockUsingPassword() {
-        if (passwordInput.hash() == config.passwordHash) {
+        if (passwordState.text.toString().hash() == config.passwordHash) {
             fm.clearFocus()
             onSucceed()
         } else {
@@ -92,6 +93,9 @@ fun AppLockDialog(
             fr.requestFocus()
         }
     }
+    LaunchedEffect(passwordState.text) {
+        passwordError = false
+    }
     BackHandler(onBack = onDismiss)
     Card(
         Modifier.pointerInput(Unit) { detectTapGestures(onTap = { fm.clearFocus() }) },
@@ -100,25 +104,20 @@ fun AppLockDialog(
         Column(Modifier.padding(12.dp, 16.dp).width(250.dp)) {
             if (config.passwordHash.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedTextField(
-                        passwordInput,
-                        {
-                            passwordInput = it
-                            passwordError = false
-                        },
+                    OutlinedSecureTextField(
+                        passwordState,
                         Modifier
                             .weight(1F)
                             .padding(vertical = 4.dp)
                             .focusRequester(fr),
                         label = { Text(stringResource(R.string.password)) },
                         isError = passwordError,
+                        textObfuscationMode = if (showPassword) TextObfuscationMode.Visible
+                        else TextObfuscationMode.System,
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Password, imeAction = ImeAction.Go
                         ),
-                        keyboardActions = KeyboardActions { unlockUsingPassword() },
-                        visualTransformation = if (showPassword) VisualTransformation.None
-                        else PasswordVisualTransformation(),
-                        singleLine = true,
+                        onKeyboardAction = { unlockUsingPassword() },
                         trailingIcon = {
                             IconButton({ showPassword = !showPassword }) {
                                 Icon(
