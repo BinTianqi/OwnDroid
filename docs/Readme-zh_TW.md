@@ -157,30 +157,6 @@ context.sendBroadcast(intent)
 
 [可用的使用者限制](https://developer.android.com/reference/android/os/UserManager#constants_1)
 
-## 建置
-
-您可以在命令列中使用 Gradle 建置 OwnDroid。
-
-```shell
-# 使用 testkey 簽署（預設）
-./gradlew build
-# 使用您自己的 .jks 金鑰簽署
-./gradlew build -PStoreFile="/path/to/your/jks/file" -PStorePassword="YOUR_KEYSTORE_PASSWORD" -PKeyPassword="YOUR_KEY_PASSWORD" -PKeyAlias="YOUR_KEY_ALIAS"
-```
-
-（在 Windows 上請改用 `./gradlew.bat`）
-
-## 參與貢獻
-
-歡迎貢獻！
-
-1. [Fork](https://github.com/BinTianqi/OwnDroid/fork) 此儲存庫（取消勾選預設已選取的「Copy the master branch only」）
-2. 使用 git 複製您自己的儲存庫（請使用 `dev` 分支）
-3. 進行修改
-4. 在您的裝置或模擬器上執行 App，測試您的修改（程式碼貢獻必須測試，翻譯貢獻則為選用）
-5. 提交並推送變更
-6. 在此儲存庫中開啟 Pull Request
-
 ## 授權條款
 
 [License.md](../LICENSE.md)

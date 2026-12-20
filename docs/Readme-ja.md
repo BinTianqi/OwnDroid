@@ -132,17 +132,6 @@ val intent = Intent("com.bintianqi.owndroid.action.HIDE")
 context.sendBroadcast(intent)
 ```
 
-## ビルド
-
-コマンドラインでGradleを使用してOwnDroidをビルドできます。
-```shell
-# testkeyで署名（デフォルト）
-./gradlew build
-# カスタム.jksキーで署名
-./gradlew build -PStoreFile="/path/to/your/jks/file" -PStorePassword="YOUR_KEYSTORE_PASSWORD" -PKeyPassword="YOUR_KEY_PASSWORD" -PKeyAlias="YOUR_KEY_ALIAS"
-```
-（Windowsでは `./gradlew.bat` を使用してください）
-
 ## ライセンス
 
 [License.md](../LICENSE.md)

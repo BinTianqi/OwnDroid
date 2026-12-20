@@ -172,34 +172,11 @@ context.sendBroadcast(intent)
 
 [可用的用户限制](https://developer.android.google.cn/reference/android/os/UserManager#constants_1)
 
-## 构建
-
-你可以在命令行中使用 Gradle 以构建 OwnDroid
-
-```shell
-# 使用testkey签名（默认）
-./gradlew build
-# 使用你的jks密钥签名
-./gradlew build -PStoreFile="/path/to/your/jks/file" -PStorePassword="YOUR_KEYSTORE_PASSWORD" -PKeyPassword="YOUR_KEY_PASSWORD" -PKeyAlias="YOUR_KEY_ALIAS"
-```
-
-（在 Windows 系统中应使用`./gradlew.bat`)
-
-## 贡献
-
-欢迎提交贡献！
-
-1. [Fork](https://github.com/BinTianqi/OwnDroid/fork) 此仓库（取消勾选 Copy the master branch only）
-2. 克隆你的仓库到本地（请使用`dev`分支）
-3. 做出修改
-4. 在你的设备或模拟器上测试（如果是贡献翻译，可以跳过此步）
-5. 使用 git 提交并推送修改
-6. 打开 Pull request
-
 ## 其他资源
 
 - [Telegram 频道](https://t.me/BinTianqi_channel)
 - [Telegram 群组](https://t.me/BinTianqi_chat)
+- [开发指南](./DEVELOP.md)（仅英语）
 
 ## 许可证
 

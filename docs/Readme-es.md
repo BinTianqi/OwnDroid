@@ -157,30 +157,6 @@ context.sendBroadcast(intent)
 
 [Restricciones de usuario disponibles](https://developer.android.com/reference/android/os/UserManager#constants_1)
 
-## Compilación
-
-Puedes compilar OwnDroid con Gradle desde la línea de comandos.
-
-```shell
-# Use testkey for signing (default)
-./gradlew build
-# Use your custom .jks key for signing
-./gradlew build -PStoreFile="/path/to/your/jks/file" -PStorePassword="YOUR_KEYSTORE_PASSWORD" -PKeyPassword="YOUR_KEY_PASSWORD" -PKeyAlias="YOUR_KEY_ALIAS"
-```
-
-(En Windows, usa `./gradlew.bat`)
-
-## Contribuir
-
-¡Las contribuciones son bienvenidas!
-
-1. Haz un [fork](https://github.com/BinTianqi/OwnDroid/fork) de este repositorio (desmarca «Copy the master branch only», que viene marcado por defecto)
-2. Clona tu propio repositorio con git (usa la rama `dev`)
-3. Haz los cambios
-4. Ejecuta la aplicación en tu dispositivo o en un emulador para probar los cambios (obligatorio si contribuyes con código, opcional si contribuyes con traducciones)
-5. Haz commit de los cambios y súbelos (push)
-6. Abre una pull request en este repositorio
-
 ## Licencia
 
 [License.md](../LICENSE.md)

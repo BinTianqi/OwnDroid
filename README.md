@@ -203,6 +203,7 @@ Contributions are welcome!
 
 - [Telegram channel](https://t.me/BinTianqi_channel)
 - [Telegram group](https://t.me/BinTianqi_chat)
+- [Development guide](docs/DEVELOP.md)
 
 ## License
 
