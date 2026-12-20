@@ -1,4 +1,4 @@
-[English](Readme.md) | [简体中文](Readme-zh_CN.md) | [日本語](Readme-ja.md) | [Español](Readme-es.md)
+[English](../Readme.md) | [简体中文](Readme-zh_CN.md) | [日本語](Readme-ja.md) | [Español](Readme-es.md)
 
 # OwnDroid
 
@@ -183,7 +183,7 @@ context.sendBroadcast(intent)
 
 ## 授權條款
 
-[License.md](LICENSE.md)
+[License.md](../LICENSE.md)
 
 > Copyright (C)  2026  BinTianqi
 >

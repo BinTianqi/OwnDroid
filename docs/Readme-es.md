@@ -1,4 +1,4 @@
-[English](Readme.md) | [简体中文](Readme-zh_CN.md) | [繁體中文](Readme-zh_TW.md) | [日本語](Readme-ja.md)
+[English](../Readme.md) | [简体中文](Readme-zh_CN.md) | [繁體中文](Readme-zh_TW.md) | [日本語](Readme-ja.md)
 
 # OwnDroid
 
@@ -183,7 +183,7 @@ Puedes compilar OwnDroid con Gradle desde la línea de comandos.
 
 ## Licencia
 
-[License.md](LICENSE.md)
+[License.md](../LICENSE.md)
 
 > Copyright (C)  2026  BinTianqi
 >

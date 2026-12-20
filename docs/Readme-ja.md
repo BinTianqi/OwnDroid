@@ -1,4 +1,4 @@
-[English](Readme.md) | [简体中文](Readme-zh_CN.md) | [繁體中文](Readme-zh_TW.md) | [Español](Readme-es.md)
+[English](../Readme.md) | [简体中文](Readme-zh_CN.md) | [繁體中文](Readme-zh_TW.md) | [Español](Readme-es.md)
 
 > [!important]
 > The Japanese readme is outdated
@@ -145,7 +145,7 @@ context.sendBroadcast(intent)
 
 ## ライセンス
 
-[License.md](LICENSE.md)
+[License.md](../LICENSE.md)
 
 > Copyright (C)  2024  BinTianqi
 >

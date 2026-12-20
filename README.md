@@ -1,4 +1,4 @@
-[简体中文](Readme-zh_CN.md) | [繁體中文](Readme-zh_TW.md) | [日本語](Readme-ja.md) | [Español](Readme-es.md)
+[简体中文](docs/Readme-zh_CN.md) | [繁體中文](docs/Readme-zh_TW.md) | [日本語](docs/Readme-ja.md) | [Español](docs/Readme-es.md)
 
 # OwnDroid
 
@@ -198,6 +198,11 @@ Contributions are welcome!
 4. Run the app on your device or emulator to test your changes (required for code contributions, optional for translation contributions)
 5. Commit and push changes
 6. Open a pull request in this repository
+
+## Other resources
+
+- [Telegram channel](https://t.me/BinTianqi_channel)
+- [Telegram group](https://t.me/BinTianqi_chat)
 
 ## License
 

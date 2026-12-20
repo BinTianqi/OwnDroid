@@ -1,4 +1,4 @@
-[English](Readme.md) | [繁體中文](Readme-zh_TW.md) | [日本語](Readme-ja.md) | [Español](Readme-es.md)
+[English](../Readme.md) | [繁體中文](Readme-zh_TW.md) | [日本語](Readme-ja.md) | [Español](Readme-es.md)
 
 # OwnDroid
 
@@ -196,9 +196,14 @@ context.sendBroadcast(intent)
 5. 使用 git 提交并推送修改
 6. 打开 Pull request
 
+## 其他资源
+
+- [Telegram 频道](https://t.me/BinTianqi_channel)
+- [Telegram 群组](https://t.me/BinTianqi_chat)
+
 ## 许可证
 
-[License.md](LICENSE.md)
+[License.md](../LICENSE.md)
 
 > Copyright (C)  2026  BinTianqi
 >
