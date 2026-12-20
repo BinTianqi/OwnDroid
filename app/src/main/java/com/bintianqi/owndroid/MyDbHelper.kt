@@ -6,7 +6,9 @@ import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import com.bintianqi.owndroid.feature.applications.AppGroupRepository
 
-class MyDbHelper(val context: Context): SQLiteOpenHelper(context, "data", null, 15) {
+class MyDbHelper(
+    val context: Context, name: String = "data"
+): SQLiteOpenHelper(context, name, null, 15) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(getSQL("sql/ct/dhizuku_clients.sql"))
         db.execSQL(getSQL("sql/ct/security_logs.sql"))
@@ -20,6 +22,7 @@ class MyDbHelper(val context: Context): SQLiteOpenHelper(context, "data", null, 
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        Log.d(TAG, "Upgrading database from $oldVersion to $newVersion")
         if (oldVersion < 2) {
             db.execSQL(getSQL("sql/ct/security_logs.sql"))
         }
@@ -73,7 +76,7 @@ class MyDbHelper(val context: Context): SQLiteOpenHelper(context, "data", null, 
     override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         // Debug builds are often installed over newer builds (branch switching).
         // SQLiteOpenHelper crashes by default on downgrade; reset the DB instead.
-        Log.w("MyDbHelper", "DB downgrade $oldVersion -> $newVersion, resetting all tables")
+        Log.w(TAG, "DB downgrade $oldVersion -> $newVersion, resetting all tables")
         val tables = mutableListOf<String>()
         db.rawQuery(
             "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'android_%'",
@@ -103,5 +106,7 @@ class MyDbHelper(val context: Context): SQLiteOpenHelper(context, "data", null, 
         const val TIME_BLOCK_USAGE_TABLE = "CREATE TABLE time_block_usage (" +
                 "package_name TEXT PRIMARY KEY," +
                 "used_ms INTEGER, day_epoch INTEGER)"
+
+        private const val TAG = "MyDbHelper"
     }
 }

@@ -9,16 +9,17 @@ accompanist-drawablepainter = "0.37.3"
 accompanist-permissions = "0.37.3"
 annotation = "1.11.0"
 shizuku = "13.1.5"
-fragment = "1.9.1"
+fragment = "1.9.2"
 dhizuku = "2.8.0"
 dhizuku-server = "0.2.0"
 hiddenApiBypass = "6.2"
 libsu = "6.0.0"
 reoderable = "3.1.0"
 serialization = "1.13.0"
-zxing = "3.5.4"
+zxing = "3.6.0"
 camerax = "1.7.0"
 desugar = "2.1.5"
+androidx-test = "1.7.0"
 
 [libraries]
 android-desugar = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugar" }
@@ -34,6 +35,9 @@ material-icons-core = { group = "androidx.compose.material", name = "material-ic
 
 androidx-nav3-runtime = { group = "androidx.navigation3", name = "navigation3-runtime", version.ref = "nav3" }
 androidx-nav3-ui = { group = "androidx.navigation3", name = "navigation3-ui", version.ref = "nav3" }
+
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidx-test" }
+androidx-test-rules = { group = "androidx.test", name = "rules", version.ref = "androidx-test" }
 
 accompanist-drawablepainter = { module = "com.google.accompanist:accompanist-drawablepainter", version.ref = "accompanist-drawablepainter" }
 accompanist-permissions = { group = "com.google.accompanist", name = "accompanist-permissions", version.ref = "accompanist-permissions" }

@@ -34,6 +34,7 @@ android {
         val versionSha = project.findProperty("VersionSha")
         val versionSuffix = if (versionSha == null) "" else "-${versionSha}"
         versionName = "8.4.1${versionSuffix}"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -118,4 +119,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(kotlin("reflect"))
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
 }
