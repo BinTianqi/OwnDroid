@@ -68,7 +68,7 @@ sealed class Destination : NavKey {
     @Serializable object CreateWorkProfile : Destination()
     @Serializable object SuspendPersonalApp : Destination()
     @Serializable object CrossProfileIntentFilter : Destination()
-    @Serializable class AddCrossProfileIntentFilter(val editingId: Int) : Destination()
+    @Serializable class AddCrossProfileIntentFilter(val editingId: Long) : Destination()
     @Serializable object CrossProfileIntentFilterPresets: Destination()
     @Serializable object DeleteWorkProfile : Destination()
 

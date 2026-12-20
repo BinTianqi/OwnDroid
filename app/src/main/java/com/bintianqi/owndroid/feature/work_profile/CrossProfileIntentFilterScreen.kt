@@ -3,6 +3,7 @@ package com.bintianqi.owndroid.feature.work_profile
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,18 +15,19 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExposedDropdownMenu
@@ -33,7 +35,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +43,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +55,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -63,12 +66,13 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.bintianqi.owndroid.R
 import com.bintianqi.owndroid.ui.CancelTextButton
 import com.bintianqi.owndroid.ui.ConfirmTextButton
+import com.bintianqi.owndroid.ui.FullWidthCheckBoxItem
 import com.bintianqi.owndroid.ui.MyLazyScaffold
-import com.bintianqi.owndroid.ui.MyScaffold
 import com.bintianqi.owndroid.ui.NavIcon
 import com.bintianqi.owndroid.ui.NoneText
 import com.bintianqi.owndroid.ui.TopBarSearchTextField
@@ -93,7 +97,7 @@ fun CrossProfileIntentFilterScreen(
     ) {
         if (it != null) vm.exportFilters(it)
     }
-    val selectedItems = remember { mutableStateListOf<Int>() }
+    val selectedItems = remember { mutableStateListOf<Long>() }
     var confirmDeleteDialog by remember { mutableStateOf(false) }
     val hf = LocalHapticFeedback.current
     MyLazyScaffold(R.string.intent_filter, onNavigateUp, {
@@ -137,10 +141,10 @@ fun CrossProfileIntentFilterScreen(
                         Icon(painterResource(R.drawable.file_open_fill0), null)
                     }
                 )
-                DropdownMenuItem(
+                if (filterList.isNotEmpty()) DropdownMenuItem(
                     { Text(stringResource(R.string.export)) },
                     {
-                        exportLauncher.launch("owndroid_intent_filters")
+                        exportLauncher.launch("owndroid_intent_filters_v2")
                         menu = false
                     },
                     leadingIcon = {
@@ -189,21 +193,21 @@ fun CrossProfileIntentFilterScreen(
                     Arrangement.SpaceBetween, Alignment.CenterVertically
                 ) {
                     Column(Modifier.weight(1F)) {
-                        Text(it.options.action)
-                        if (it.options.category.isNotEmpty()) {
-                            Text(
-                                it.options.category, Modifier.alpha(0.7F),
-                                style = MaterialTheme.typography.bodyMedium
+                        @Composable
+                        fun SummaryText(list: List<String>) {
+                            if (list.isNotEmpty()) Text(
+                                list.joinToString(),
+                                Modifier.alpha(0.7F),
+                                style = MaterialTheme.typography.bodyMedium,
+                                overflow = TextOverflow.Ellipsis,
+                                maxLines = 1
                             )
                         }
-                        if (it.options.mimeType.isNotEmpty()) {
-                            Text(
-                                it.options.mimeType, Modifier.alpha(0.7F),
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
+                        SummaryText(it.options.actions)
+                        SummaryText(it.options.categories)
+                        SummaryText(it.options.mimeTypes)
                         Text(
-                            stringResource(directionTextMap[it.options.direction]!!),
+                            stringResource(directionTextMap[it.direction]!!),
                             Modifier.alpha(0.7F), style = MaterialTheme.typography.bodyMedium
                         )
                         Text(
@@ -213,7 +217,7 @@ fun CrossProfileIntentFilterScreen(
                     }
                     Switch(it.enabled, { enabled ->
                         vm.setEnabled(it.id, enabled)
-                    })
+                    }, Modifier.padding(start = 6.dp))
                 }
                 HorizontalDivider()
             }
@@ -237,102 +241,198 @@ fun CrossProfileIntentFilterScreen(
     )
 }
 
+private enum class IFDialog(val title: String) {
+    None(""), Action("Action"), Category("Category"), MimeType("MIME type"), DeleteConfirmation("")
+}
+
+private fun LazyListScope.filterEditorSection(
+    title: String, list: SnapshotStateList<String>, onAdd: (Int) -> Unit
+) {
+    item {
+        Spacer(Modifier.height(12.dp))
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = HorizontalPadding),
+            Arrangement.SpaceBetween, Alignment.CenterVertically
+        ) {
+            Text(title, style = MaterialTheme.typography.titleLarge)
+            TextButton({ onAdd(-1) }) {
+                Icon(Icons.Default.Add, null)
+                Text(stringResource(R.string.add))
+            }
+        }
+    }
+    itemsIndexed(list) { index, text ->
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable { onAdd(index) }
+                .padding(horizontal = HorizontalPadding),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(text, Modifier.weight(1F))
+            IconButton({ list.removeAt(index) }) {
+                Icon(Icons.Default.Clear, stringResource(R.string.remove))
+            }
+        }
+    }
+}
+
 @Composable
 fun AddCrossProfileIntentFilterScreen(
     params: Destination.AddCrossProfileIntentFilter,
     vm: CrossProfileIntentFilterViewModel, navigateUp: () -> Unit
 ) {
-    var action by rememberSaveable { mutableStateOf("") }
-    var enableCategory by rememberSaveable { mutableStateOf(false) }
-    var category by rememberSaveable { mutableStateOf("") }
-    var enableMimeType by rememberSaveable { mutableStateOf(false) }
-    var mimeType by rememberSaveable { mutableStateOf("") }
+    val editingMode = params.editingId != -1L
+    val actions = rememberSaveable { mutableStateListOf<String>() }
+    val categories = rememberSaveable { mutableStateListOf<String>() }
+    val mimeTypes = rememberSaveable { mutableStateListOf<String>() }
+    var emptyMime by rememberSaveable { mutableStateOf(false) }
     var dropdown by remember { mutableStateOf(false) }
     var direction by rememberSaveable { mutableIntStateOf(3) }
+    var dialog by rememberSaveable { mutableStateOf(IFDialog.None) }
+    var editingItemIndex by remember { mutableIntStateOf(-1) }
+    var initialized by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (params.editingId != -1) {
-            val options = vm.filterListState.value.find { it.id == params.editingId }!!.options
-            action = options.action
-            enableCategory = options.category.isNotEmpty()
-            category = options.category
-            enableMimeType = options.mimeType.isNotEmpty()
-            mimeType = options.mimeType
-            direction = options.direction
+        if (!initialized && editingMode) {
+            val entry = vm.filterListState.value.find { it.id == params.editingId }!!
+            actions.addAll(entry.options.actions)
+            categories.addAll(entry.options.categories)
+            mimeTypes.addAll(entry.options.mimeTypes)
+            emptyMime = entry.emptyMime
+            direction = entry.direction
         }
+        initialized = true
     }
-    MyScaffold(
-        if (params.editingId == -1) R.string.add_filter else R.string.edit,
-        navigateUp
+    MyLazyScaffold(
+        if (editingMode) R.string.edit else R.string.add_filter,
+        navigateUp,
+        {
+            if (editingMode) IconButton({
+                dialog = IFDialog.DeleteConfirmation
+            }) {
+                Icon(Icons.Outlined.Delete, stringResource(R.string.delete))
+            }
+            FilledIconButton({
+                val options = IntentFilterOptions(actions, categories, mimeTypes)
+                if (params.editingId == -1L) {
+                    vm.addFilter(options, emptyMime, direction)
+                } else {
+                    vm.updateFilter(params.editingId, options, emptyMime, direction)
+                }
+                navigateUp()
+            }) {
+                Icon(Icons.Default.Check, stringResource(R.string.apply))
+            }
+        }
     ) {
-        OutlinedTextField(
-            action, { action = it }, Modifier.fillMaxWidth(),
-            label = { Text("Action") },
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Ascii, imeAction = ImeAction.Done
-            )
-        )
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(enableCategory, {
-                enableCategory = it
-                category = ""
-            })
-            OutlinedTextField(
-                category, { category = it }, Modifier.fillMaxWidth(),
-                label = { Text("Category") }, enabled = enableCategory
-            )
-        }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Checkbox(enableMimeType, {
-                enableMimeType = it
-                mimeType = ""
-            })
-            OutlinedTextField(
-                mimeType, { mimeType = it }, Modifier.fillMaxWidth(),
-                label = { Text("MIME type") }, enabled = enableMimeType
-            )
-        }
-        ExposedDropdownMenuBox(dropdown, { dropdown = it }, Modifier.padding(vertical = 5.dp)) {
-            OutlinedTextField(
-                stringResource(directionTextMap[direction]!!), {},
-                Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-                label = { Text(stringResource(R.string.direction)) }, readOnly = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(dropdown) }
-            )
-            ExposedDropdownMenu(dropdown, { dropdown = false }) {
-                directionTextMap.forEach {
-                    DropdownMenuItem({ Text(stringResource(it.value)) }, {
-                        direction = it.key
-                        dropdown = false
-                    })
+        item {
+            ExposedDropdownMenuBox(
+                dropdown, { dropdown = it },
+                Modifier.padding(HorizontalPadding, 5.dp)
+            ) {
+                OutlinedTextField(
+                    stringResource(directionTextMap[direction]!!), {},
+                    Modifier
+                        .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                        .fillMaxWidth(),
+                    label = { Text(stringResource(R.string.direction)) }, readOnly = true,
+                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(dropdown) }
+                )
+                ExposedDropdownMenu(dropdown, { dropdown = false }) {
+                    directionTextMap.forEach {
+                        DropdownMenuItem({ Text(stringResource(it.value)) }, {
+                            direction = it.key
+                            dropdown = false
+                        })
+                    }
                 }
             }
         }
-        Button(
-            {
-                val options = IntentFilterOptions(action, category, mimeType, direction)
-                if (params.editingId == -1) {
-                    vm.addFilter(options)
-                } else {
-                    vm.updateFilter(params.editingId, options)
-                }
-                navigateUp()
-            },
-            Modifier.fillMaxWidth(),
-            enabled = action.isNotBlank() && (!enableCategory || category.isNotBlank()) &&
-                    (!enableMimeType || mimeType.isNotBlank())
-        ) {
-            Text(stringResource(if (params.editingId == -1) R.string.add else R.string.update))
+        filterEditorSection("Actions", actions) {
+            editingItemIndex = it
+            dialog = IFDialog.Action
         }
-        Spacer(Modifier.height(4.dp))
-        if (params.editingId != -1) FilledTonalButton({
-            vm.deleteEntry(params.editingId)
-            navigateUp()
-        }, Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.delete))
+        filterEditorSection("Categories", categories) {
+            editingItemIndex = it
+            dialog = IFDialog.Category
+        }
+        filterEditorSection("MIME types", mimeTypes) {
+            editingItemIndex = it
+            dialog = IFDialog.MimeType
+        }
+        item {
+            if (mimeTypes.isNotEmpty()) {
+                FullWidthCheckBoxItem(R.string.allow_empty_mime, emptyMime) { emptyMime = it }
+            }
+            Spacer(Modifier.height(BottomPadding))
         }
     }
+    if (dialog != IFDialog.None && dialog != IFDialog.DeleteConfirmation) {
+        var input by rememberSaveable {
+            mutableStateOf(
+                when (dialog) {
+                    IFDialog.Action -> actions.getOrElse(editingItemIndex) { "" }
+                    IFDialog.Category -> categories.getOrElse(editingItemIndex) { "" }
+                    IFDialog.MimeType -> categories.getOrElse(editingItemIndex) { "" }
+                    else -> ""
+                }
+            )
+        }
+        AlertDialog(
+            text = {
+                OutlinedTextField(
+                    input, { input = it },
+                    Modifier.fillMaxWidth(),
+                    textStyle = MaterialTheme.typography.bodyLarge,
+                    label = { Text(dialog.title) },
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Done, keyboardType = KeyboardType.Ascii
+                    )
+                )
+            },
+            dismissButton = {
+                CancelTextButton { dialog = IFDialog.None }
+            },
+            confirmButton = {
+                ConfirmTextButton(input.isNotBlank()) {
+                    if (editingItemIndex != -1) {
+                        when (dialog) {
+                            IFDialog.Action -> actions[editingItemIndex] = input
+                            IFDialog.Category -> categories[editingItemIndex] = input
+                            IFDialog.MimeType -> mimeTypes[editingItemIndex] = input
+                            else -> {}
+                        }
+                    } else {
+                        when (dialog) {
+                            IFDialog.Action -> actions += input
+                            IFDialog.Category -> categories += input
+                            IFDialog.MimeType -> mimeTypes += input
+                            else -> {}
+                        }
+                    }
+                    dialog = IFDialog.None
+                }
+            },
+            onDismissRequest = { dialog = IFDialog.None }
+        )
+    }
+    if (dialog == IFDialog.DeleteConfirmation) AlertDialog(
+        title = { Text(stringResource(R.string.delete)) },
+        text = { Text(stringResource(R.string.are_you_sure)) },
+        dismissButton = {
+            CancelTextButton { dialog = IFDialog.None }
+        },
+        confirmButton = {
+            ConfirmTextButton {
+                vm.deleteEntry(params.editingId)
+                dialog = IFDialog.None
+                navigateUp()
+            }
+        },
+        onDismissRequest = { dialog = IFDialog.None }
+    )
 }
 
 @Composable

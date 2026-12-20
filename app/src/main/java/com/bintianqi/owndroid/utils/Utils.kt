@@ -283,3 +283,8 @@ fun formatMinutes(totalMinutes: Int): String {
 fun formatTimeRange(start: Int, end: Int): String {
     return formatMinutes(start) + " - " + formatMinutes(end)
 }
+
+val DefaultJson = Json {
+    explicitNulls = false
+    ignoreUnknownKeys = true
+}

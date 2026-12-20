@@ -76,6 +76,7 @@
     <string name="collapse">折叠</string>
     <string name="reverse">反转</string>
     <string name="unsaved_changes_warning">未保存的更改将会丢失</string>
+    <string name="are_you_sure">你确定吗？</string>
 
     <!--Permissions-->
     <string name="profile_owner">Profile owner</string>
@@ -346,6 +347,7 @@
     <string name="profile_max_time_out_desc">工作资料处于关闭状态的时间达到该限制后会挂起个人应用，0为无限制</string>
     <string name="personal_app_suspended_because_timeout">个人应用已经因此挂起：%1$s</string>
     <string name="intent_filter">Intent过滤器</string>
+    <string name="allow_empty_mime">允许无 MIME type 的 Intent</string>
     <string name="history">历史</string>
     <string name="presets">预设</string>
     <string name="open_file">打开文件</string>

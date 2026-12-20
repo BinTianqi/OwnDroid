@@ -5,17 +5,30 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.util.Log
 import com.bintianqi.owndroid.feature.applications.AppGroupRepository
+import com.bintianqi.owndroid.feature.work_profile.CrossProfileIntentFilterRepository
 
 class MyDbHelper(
     val context: Context, name: String = "data"
-): SQLiteOpenHelper(context, name, null, 15) {
+): SQLiteOpenHelper(context, name, null, 16) {
+    override fun onOpen(db: SQLiteDatabase) {
+        super.onOpen(db)
+        db.setForeignKeyConstraintsEnabled(true)
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL(getSQL("sql/ct/dhizuku_clients.sql"))
+
         db.execSQL(getSQL("sql/ct/security_logs.sql"))
         db.execSQL(getSQL("sql/ct/network_logs.sql"))
+
         db.execSQL(getSQL("sql/ct/app_groups.sql"))
         db.execSQL(getSQL("sql/ct/app_group_apps.sql"))
+
         db.execSQL(getSQL("sql/ct/cpif2.sql"))
+        db.execSQL(getSQL("sql/ct/cpif_actions.sql"))
+        db.execSQL(getSQL("sql/ct/cpif_mime_types.sql"))
+        db.execSQL(getSQL("sql/ct/cpif_categories.sql"))
+
         db.execSQL(TIME_BLOCK_RULES_TABLE)
         db.execSQL(TIME_BLOCK_SUSPENDED_TABLE)
         db.execSQL(TIME_BLOCK_USAGE_TABLE)
@@ -48,7 +61,7 @@ class MyDbHelper(
             // At this point, we don't know whether that table has that column
             // So, re-create that table to ensure it has that column
             db.execSQL("DROP TABLE cpif2")
-            db.execSQL(getSQL("sql/ct/cpif2.sql"))
+            db.execSQL(getSQL("sql/ct/old/cpif2_v2.sql"))
         }
         if (oldVersion < 12) {
             db.execSQL(TIME_BLOCK_RULES_TABLE)
@@ -70,6 +83,14 @@ class MyDbHelper(
         }
         if (oldVersion < 15) {
             db.execSQL("ALTER TABLE app_groups ADD COLUMN position INTEGER")
+        }
+        if (oldVersion < 16) {
+            db.execSQL("ALTER TABLE cpif2 ADD COLUMN empty_mime INTEGER DEFAULT FALSE")
+            db.execSQL(getSQL("sql/ct/cpif_actions.sql"))
+            db.execSQL(getSQL("sql/ct/cpif_mime_types.sql"))
+            db.execSQL(getSQL("sql/ct/cpif_categories.sql"))
+            val repo = CrossProfileIntentFilterRepository(db)
+            repo.migrateExtras()
         }
     }
 

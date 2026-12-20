@@ -8,13 +8,20 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class IntentFilterOptions(
-    val action: String, val category: String, val mimeType: String,
-    val direction: Int // 1: private to work, 2: work to private, 3: both
+    val actions: List<String>,
+    val categories: List<String>,
+    val mimeTypes: List<String>,
 )
 
 /** Represents a row in database table `cpif` */
-class IntentFilterEntry(
-    val id: Int, val options: IntentFilterOptions, val time: Long, val enabled: Boolean = true
+@Serializable
+data class IntentFilterEntry(
+    val id: Long,
+    val options: IntentFilterOptions,
+    val time: Long,
+    val emptyMime: Boolean,
+    val direction: Int, // 1: private to work, 2: work to private, 3: both
+    val enabled: Boolean = true
 )
 
 val directionTextMap = mapOf(
