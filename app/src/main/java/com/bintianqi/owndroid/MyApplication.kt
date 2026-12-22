@@ -18,6 +18,8 @@ class MyApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        val pkgInfo = packageManager.getPackageInfo(packageName, 0)
+        Log.i(TAG, "OwnDroid version ${pkgInfo.versionName} (${pkgInfo.versionCode})")
         if (VERSION.SDK_INT >= 28) HiddenApiBypass.setHiddenApiExemptions("")
         container = AppContainer(this)
         val ph = container.privilegeHelper
@@ -63,5 +65,9 @@ class MyApplication : Application() {
         } catch (e: Exception) {
             Log.e("MyApplication", "Failed to auto-start time blocker", e)
         }
+    }
+
+    companion object {
+        private const val TAG = "MyApplication"
     }
 }

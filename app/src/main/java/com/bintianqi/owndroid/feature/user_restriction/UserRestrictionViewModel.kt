@@ -44,7 +44,8 @@ class UserRestrictionViewModel(
                 application, settingsRepo, name, state
             )
             true
-        } catch (_: SecurityException) {
+        } catch (e: Exception) {
+            e.printStackTrace()
             false
         }
         if (!result) toastChannel.sendStatus(false)

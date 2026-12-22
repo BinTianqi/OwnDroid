@@ -10,9 +10,15 @@ import com.bintianqi.owndroid.utils.NotificationType
 import com.bintianqi.owndroid.utils.NotificationUtils
 import com.bintianqi.owndroid.utils.ShortcutUtils
 import com.bintianqi.owndroid.utils.formatDate
+import com.bintianqi.owndroid.utils.getPrivilegeStatus
+import com.bintianqi.owndroid.utils.handlePrivilegeChange
 import com.bintianqi.owndroid.utils.popToast
 import com.bintianqi.owndroid.utils.retrieveNetworkLogs
 import com.bintianqi.owndroid.utils.retrieveSecurityLogs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class Receiver : DeviceAdminReceiver() {
     override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
@@ -118,6 +124,23 @@ class Receiver : DeviceAdminReceiver() {
         super.onLockTaskModeExiting(context, intent)
         MyDhizukuService.notifyLockTask(false, null)
         LockTaskService.exitEventChannel.trySend(true)
+    }
+
+    override fun onEnabled(context: Context, intent: Intent) {
+        super.onEnabled(context, intent)
+        val cs = CoroutineScope(Dispatchers.IO)
+        cs.launch {
+            // Sometimes the system falsely triggers this, and the DO is not really activated
+            delay(1000)
+            val container = (context.applicationContext as MyApplication).container
+            container.privilegeHelper.safeDpmCall {
+                val state = getPrivilegeStatus(dpm, dar, container.privilegeHelper.dhizuku)
+                container.privilegeState.value = state
+                handlePrivilegeChange(
+                    context, state, container.privilegeHelper, container.settingsRepo
+                )
+            }
+        }
     }
 
     companion object {
