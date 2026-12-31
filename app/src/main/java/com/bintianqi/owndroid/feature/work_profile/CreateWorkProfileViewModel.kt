@@ -14,7 +14,7 @@ class CreateWorkProfileViewModel : ViewModel() {
             DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME,
             MyAdminComponent
         )
-        if (options.migrateAccount) {
+        if (options.migrateAccount && options.accountName.isNotBlank() && options.accountType.isNotBlank()) {
             intent.putExtra(
                 DevicePolicyManager.EXTRA_PROVISIONING_ACCOUNT_TO_MIGRATE,
                 Account(options.accountName, options.accountType)

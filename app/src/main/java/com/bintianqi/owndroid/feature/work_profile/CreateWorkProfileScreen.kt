@@ -82,7 +82,8 @@ fun CreateWorkProfileScreen(
             },
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = HorizontalPadding)
+                .padding(horizontal = HorizontalPadding),
+            enabled = !migrateAccount || (migrateAccountName.isNotBlank() && migrateAccountType.isNotBlank())
         ) {
             Text(stringResource(R.string.create))
         }
