@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.bintianqi.owndroid.MyApplication
 import com.bintianqi.owndroid.R
 import com.bintianqi.owndroid.ui.ConfirmTextButton
 import com.bintianqi.owndroid.ui.FullWidthCheckBoxItem
@@ -63,7 +61,6 @@ import com.bintianqi.owndroid.utils.parsePackageInstallerMessage
 import kotlinx.coroutines.launch
 import java.net.URLDecoder
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppInstaller(
     vm: AppInstallerViewModel
@@ -90,8 +87,8 @@ fun AppInstaller(
                     else Icon(Icons.Default.PlayArrow, null)
                 },
                 onClick = {
-                    if (!vm.getAppLockConfig().isActive) vm.startInstall(options)
-                    else appLockDialog = true
+                    if (vm.getAppLockConfig().isActive()) appLockDialog = true
+                    else vm.startInstall(options)
                 },
                 expanded = !uiState.installing
             )
@@ -126,17 +123,13 @@ fun AppInstaller(
         ResultDialog(uiState.result, vm::closeResultDialog)
     }
     if (appLockDialog) {
-        val context = LocalContext.current
         AppLockDialog(
             vm.getAppLockConfig(),
             onSucceed = {
                 appLockDialog = false
                 vm.startInstall(options)
             },
-            onDismiss = { appLockDialog = false },
-            verifyTotp = { code ->
-                (context.applicationContext as MyApplication).container.unlockManager.verifyCode(code)
-            }
+            onDismiss = { appLockDialog = false }
         )
     }
 }

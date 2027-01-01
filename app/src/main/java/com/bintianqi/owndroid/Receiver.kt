@@ -10,9 +10,15 @@ import com.bintianqi.owndroid.utils.NotificationType
 import com.bintianqi.owndroid.utils.NotificationUtils
 import com.bintianqi.owndroid.utils.ShortcutUtils
 import com.bintianqi.owndroid.utils.formatDate
+import com.bintianqi.owndroid.utils.getPrivilegeStatus
+import com.bintianqi.owndroid.utils.handlePrivilegeChange
 import com.bintianqi.owndroid.utils.popToast
 import com.bintianqi.owndroid.utils.retrieveNetworkLogs
 import com.bintianqi.owndroid.utils.retrieveSecurityLogs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 class Receiver : DeviceAdminReceiver() {
     override fun onProfileProvisioningComplete(context: Context, intent: Intent) {
@@ -31,9 +37,7 @@ class Receiver : DeviceAdminReceiver() {
 
     override fun onSecurityLogsAvailable(context: Context, intent: Intent) {
         super.onSecurityLogsAvailable(context, intent)
-        if (VERSION.SDK_INT >= 24) {
-            retrieveSecurityLogs(context.applicationContext as MyApplication)
-        }
+        retrieveSecurityLogs(context.applicationContext as MyApplication)
     }
 
     override fun onPasswordChanged(context: Context, intent: Intent, userHandle: UserHandle) {
@@ -109,6 +113,34 @@ class Receiver : DeviceAdminReceiver() {
         val serial = um.getSerialNumberForUser(userHandle)
         val text = context.getString(R.string.serial_number) + ": $serial"
         NotificationUtils.notifyEvent(context, getSr(context), type, text)
+    }
+
+    override fun onLockTaskModeEntering(context: Context, intent: Intent, pkg: String) {
+        super.onLockTaskModeEntering(context, intent, pkg)
+        MyDhizukuService.notifyLockTask(true, pkg)
+    }
+
+    override fun onLockTaskModeExiting(context: Context, intent: Intent) {
+        super.onLockTaskModeExiting(context, intent)
+        MyDhizukuService.notifyLockTask(false, null)
+        LockTaskService.exitEventChannel.trySend(true)
+    }
+
+    override fun onEnabled(context: Context, intent: Intent) {
+        super.onEnabled(context, intent)
+        val cs = CoroutineScope(Dispatchers.IO)
+        cs.launch {
+            // Sometimes the system falsely triggers this, and the DO is not really activated
+            delay(1000)
+            val container = (context.applicationContext as MyApplication).container
+            container.privilegeHelper.safeDpmCall {
+                val state = getPrivilegeStatus(dpm, dar, container.privilegeHelper.dhizuku)
+                container.privilegeState.value = state
+                handlePrivilegeChange(
+                    context, state, container.privilegeHelper, container.settingsRepo
+                )
+            }
+        }
     }
 
     companion object {

@@ -1,7 +1,6 @@
 package com.bintianqi.owndroid.feature.system
 
 import android.os.HardwarePropertiesManager
-import androidx.annotation.RequiresApi
 import com.bintianqi.owndroid.R
 
 class HardwareProperties(
@@ -10,7 +9,6 @@ class HardwareProperties(
     val fanSpeeds: List<Float> = emptyList()
 )
 
-@RequiresApi(24)
 val temperatureTypes = mapOf(
     HardwarePropertiesManager.DEVICE_TEMPERATURE_CPU to R.string.cpu_temp,
     HardwarePropertiesManager.DEVICE_TEMPERATURE_GPU to R.string.gpu_temp,

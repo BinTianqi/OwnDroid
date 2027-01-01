@@ -1,4 +1,4 @@
-[English](Readme.md) | [日本語](Readme-ja.md)
+[English](../Readme.md) | [繁體中文](Readme-zh_TW.md) | [日本語](Readme-ja.md) | [Español](Readme-es.md)
 
 # OwnDroid
 
@@ -88,9 +88,18 @@ user limit reached
 
 ### 创建工作资料/用户
 
-在大部分设备上，设置 device owner 后不能创建工作资料，因为系统在设置 device owner 时会添加`no_add_managed_profile`等用户限制。
-Device owner 不能修改系统设置的用户限制，但如果你有 root 权限，你可以在 adb shell 中执行以下命令以关闭这个限制。
-注意：device owner 和工作资料的 profile owner 不能为同一个 app ，否则 device owner 可能会在重启时失去特权。
+- 在大部分设备上，设置 device owner 后不能创建工作资料，因为系统在设置 device owner 时会添加`no_add_managed_profile`等用户限制。
+- Device owner 不能修改系统设置的用户限制。
+
+基于这些限制，有以下两种方法可以实现 device owner 和工作资料共存：
+
+#### 绕过
+
+当工作资料存在时，如果你使用 Shizuku 激活 OwnDroid 的 device owner 模式，它会自动尝试绕过限制。
+
+#### 禁用用户限制
+
+如果 device owner 存在，你可以在 adb shell 中执行以下命令以关闭这个限制。
 
 ```shell
 pm set-user-restriction no_add_user 0
@@ -99,10 +108,20 @@ pm set-user-restriction no_add_private_profile 0
 pm set-user-restriction no_add_clone_profile 0
 ```
 
-请谨慎绕过这些限制。这可能会导致一些预期之外的行为，比如你创建的用户在重启时被删除。
+你必须在有 root 权限的 adb shell 中运行以上命令，否则不会生效。
 
-一些系统在设置了 device owner 后不允许在安卓设置中创建用户，你可以在 OwnDroid 中创建用户。
+一些系统在设置了 device owner 后不允许在 Android 设置中创建用户，你可以在 OwnDroid 中创建用户。
 如果你有 root ，你也可以在 adb shell 中运行以上命令以解除限制。
+
+#### 已知问题
+
+- 系统可能会在重启时删除你创建的用户。
+- Device owner 和工作资料的 profile owner 不能为同一个 app ，否则 device owner 可能会在重启时失去特权，或者甚至被卸载。
+
+你可以使用 ADB shell 命令创建一个没有 profile owner 的工作资料：`pm create-user --profileOf 0 --managed "User name"`
+
+请谨慎绕过这些限制。
+Android 官方不支持这些绕过方法，这些方法现在可能有效，但 Android 可能随时改变它的行为。
 
 ## 高级用户
 
@@ -132,6 +151,8 @@ OwnDroid 提供了一个基于 Intent 的 API 。你需要在设置中设置密�
 - SET_CAMERA_ENABLED()
 - SET_USB_DISABLED() (12)
 - SET_USB_ENABLED() (12)
+- SET_ALWAYS_ON_VPN(package: String, lockdown: Boolean = false) (7)
+- CLEAR_ALWAYS_ON_VPN() (7)
 - LOCK()
 - REBOOT() (7)
 
@@ -151,33 +172,15 @@ context.sendBroadcast(intent)
 
 [可用的用户限制](https://developer.android.google.cn/reference/android/os/UserManager#constants_1)
 
-## 构建
+## 其他资源
 
-你可以在命令行中使用 Gradle 以构建 OwnDroid
-
-```shell
-# 使用testkey签名（默认）
-./gradlew build
-# 使用你的jks密钥签名
-./gradlew build -PStoreFile="/path/to/your/jks/file" -PStorePassword="YOUR_KEYSTORE_PASSWORD" -PKeyPassword="YOUR_KEY_PASSWORD" -PKeyAlias="YOUR_KEY_ALIAS"
-```
-
-（在 Windows 系统中应使用`./gradlew.bat`)
-
-## 贡献
-
-欢迎提交贡献！
-
-1. [Fork](https://github.com/BinTianqi/OwnDroid/fork) 此仓库（取消勾选 Copy the master branch only）
-2. 克隆你的仓库到本地（请使用`dev`分支）
-3. 做出修改
-4. 在你的设备或模拟器上测试（如果是贡献翻译，可以跳过此步）
-5. 使用 git 提交并推送修改
-6. 打开 Pull request
+- [Telegram 频道](https://t.me/BinTianqi_channel)
+- [Telegram 群组](https://t.me/BinTianqi_chat)
+- [开发指南](./DEVELOP.md)（仅英语）
 
 ## 许可证
 
-[License.md](LICENSE.md)
+[License.md](../LICENSE.md)
 
 > Copyright (C)  2026  BinTianqi
 >

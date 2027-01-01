@@ -3,7 +3,6 @@ package com.bintianqi.owndroid.feature.network
 import android.app.usage.NetworkStats
 import android.app.usage.NetworkStatsManager
 import android.os.Build.VERSION
-import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.bintianqi.owndroid.MyApplication
@@ -29,7 +28,6 @@ class NetworkStatsViewModel(
         return list
     }
 
-    @RequiresApi(24)
     fun getPackageUid(name: String): Int {
         return application.packageManager.getPackageUid(name, 0)
     }
@@ -38,8 +36,8 @@ class NetworkStatsViewModel(
         return NetworkStatsData(
             bucket.rxBytes, bucket.rxPackets, bucket.txBytes, bucket.txPackets,
             bucket.uid, bucket.state, bucket.startTimeStamp, bucket.endTimeStamp,
-            if (VERSION.SDK_INT >= 24) bucket.tag else null,
-            if (VERSION.SDK_INT >= 24) bucket.roaming else null,
+            bucket.tag,
+            bucket.roaming,
             if (VERSION.SDK_INT >= 26) bucket.metered else null
         )
     }

@@ -18,6 +18,11 @@ class UserRestrictionViewModel(
     val application: MyApplication, val ph: PrivilegeHelper, val settingsRepo: SettingsRepository,
     val privilegeState: StateFlow<PrivilegeStatus>, val toastChannel: ToastChannel
 ) : ViewModel() {
+
+    fun getShowUnavailableFeatures(): Boolean {
+        return settingsRepo.data.showUnavailableFeatures
+    }
+
     val restrictionsState = MutableStateFlow(emptyMap<String, Boolean>())
 
     fun getRestrictions() {
@@ -39,7 +44,8 @@ class UserRestrictionViewModel(
                 application, settingsRepo, name, state
             )
             true
-        } catch (_: SecurityException) {
+        } catch (e: Exception) {
+            e.printStackTrace()
             false
         }
         if (!result) toastChannel.sendStatus(false)

@@ -18,7 +18,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -61,7 +61,6 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NetworkStatsScreen(
     vm: NetworkStatsViewModel, choosePackage: () -> Unit, chosenPackage: Channel<String>,
@@ -210,7 +209,7 @@ fun NetworkStatsScreen(
                     mutableStateOf(res.getString(NetworkStatsUID.All.text))
                 }
                 var readOnly by rememberSaveable { mutableStateOf(true) }
-                if (VERSION.SDK_INT >= 24) LaunchedEffect(Unit) {
+                LaunchedEffect(Unit) {
                     val pkg = chosenPackage.receive()
                     uid = vm.getPackageUid(pkg)
                     uidText = "$uid ($pkg)"
@@ -250,7 +249,7 @@ fun NetworkStatsScreen(
                             }
                         )
                     }
-                    if (VERSION.SDK_INT >= 24) DropdownMenuItem(
+                    DropdownMenuItem(
                         { Text(stringResource(R.string.choose_an_app)) },
                         {
                             readOnly = true
@@ -270,8 +269,7 @@ fun NetworkStatsScreen(
             }
         }
         if (
-            VERSION.SDK_INT >= 24 &&
-            (target == NetworkStatsTarget.UidTag || target == NetworkStatsTarget.UidTagState)
+            target == NetworkStatsTarget.UidTag || target == NetworkStatsTarget.UidTagState
         ) {
             ExposedDropdownMenuBox(
                 menu == NetworkStatsMenu.Tag,
@@ -469,34 +467,32 @@ fun NetworkStatsViewerScreen(
                     )
                     Text(stringResource(text))
                 }
-                if (VERSION.SDK_INT >= 24) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        val tag = item.tag
-                        Text(
-                            stringResource(R.string.tag),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                        Text(
-                            if (tag == NetworkStats.Bucket.TAG_NONE) stringResource(
-                                R.string.all
-                            ) else tag.toString()
-                        )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val tag = item.tag
+                    Text(
+                        stringResource(R.string.tag),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Text(
+                        if (tag == NetworkStats.Bucket.TAG_NONE) stringResource(
+                            R.string.all
+                        ) else tag.toString()
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val text = when (item.roaming) {
+                        NetworkStats.Bucket.ROAMING_ALL -> R.string.all
+                        NetworkStats.Bucket.ROAMING_YES -> R.string.yes
+                        NetworkStats.Bucket.ROAMING_NO -> R.string.no
+                        else -> R.string.unknown
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        val text = when (item.roaming) {
-                            NetworkStats.Bucket.ROAMING_ALL -> R.string.all
-                            NetworkStats.Bucket.ROAMING_YES -> R.string.yes
-                            NetworkStats.Bucket.ROAMING_NO -> R.string.no
-                            else -> R.string.unknown
-                        }
-                        Text(
-                            stringResource(R.string.roaming),
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
-                        Text(stringResource(text))
-                    }
+                    Text(
+                        stringResource(R.string.roaming),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(end = 8.dp)
+                    )
+                    Text(stringResource(text))
                 }
                 if (VERSION.SDK_INT >= 26) Row(verticalAlignment = Alignment.CenterVertically) {
                     val text = when (item.metered) {

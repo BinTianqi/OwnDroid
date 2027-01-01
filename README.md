@@ -1,4 +1,4 @@
-[简体中文](Readme-zh_CN.md) | [日本語](Readme-ja.md)
+[简体中文](docs/Readme-zh_CN.md) | [繁體中文](docs/Readme-zh_TW.md) | [日本語](docs/Readme-ja.md) | [Español](docs/Readme-es.md)
 
 # OwnDroid
 
@@ -91,10 +91,18 @@ Samsung restricts Android's multiple users feature. There is currently no soluti
 
 ### Create work profile / user
 
-On most devices, creating work profile is not allowed by the system when the device owner exist.
-Because the system add `no_add_managed_profile` user restriction when a device owner is set.
-Device owner can't modify user restrictions set by the system, but if your device is rooted, you can disable this restriction by executing the following commands in adb shell.
-Note: the device owner and the work profile owner can't be the same app, or the device owner will lose its privilege during reboot.
+- On most devices, creating work profile is not allowed by the system when the device owner exist, because the system add `no_add_managed_profile` user restriction when a device owner is set.
+- Device owner can't modify user restrictions set by the system.
+
+Given the limitations, there are two approaches to achieve device owner and work profile co-existence.
+
+#### Bypass
+
+When the work profile exists, you can activate OwnDroid's device owner mode via Shizuku, it will automatically try to bypass this limitation.
+
+#### Disable user restrictions
+
+When the device owner exists, you can disable these restrictions by executing the following commands in adb shell.
 
 ```shell
 pm set-user-restriction no_add_user 0
@@ -103,10 +111,20 @@ pm set-user-restriction no_add_private_profile 0
 pm set-user-restriction no_add_clone_profile 0
 ```
 
-You should bypass the restrictions at your own risk. It may cause unexpected behavior, for example, the system may delete the user you created silently during reboot.
+It only works when you run these commands in a rooted adb shell.
 
 Some systems disable the feature of adding users in Android settings once a device owner is set.
 You have to create users in OwnDroid. Or if you have root, run the above command in adb shell to remove that restriction.
+
+#### Known issues
+
+- The system may silently delete the user you just created during reboot.
+- The device owner and the work profile owner can't be the same app, or the device owner will lose its privilege, or even get silently uninstalled during reboot.
+
+Tip: You can create a work profile without profile owner app via ADB shell command `pm create-user --profileOf 0 --managed "User name"`
+
+You should bypass the restrictions at your own risk.
+These bypassing methods aren't officially supported by Android. It may work now, but Android can change its behavior at any time.
 
 ## For advanced users
 
@@ -136,6 +154,8 @@ OwnDroid provides an Intent-based API. You need to set the API key in settings a
 - SET_CAMERA_ENABLED()
 - SET_USB_DISABLED() (12)
 - SET_USB_ENABLED() (12)
+- SET_ALWAYS_ON_VPN(package: String, lockdown: Boolean = false) (7)
+- CLEAR_ALWAYS_ON_VPN() (7)
 - LOCK()
 - REBOOT() (7)
 
@@ -178,6 +198,12 @@ Contributions are welcome!
 4. Run the app on your device or emulator to test your changes (required for code contributions, optional for translation contributions)
 5. Commit and push changes
 6. Open a pull request in this repository
+
+## Other resources
+
+- [Telegram channel](https://t.me/BinTianqi_channel)
+- [Telegram group](https://t.me/BinTianqi_chat)
+- [Development guide](docs/DEVELOP.md)
 
 ## License
 

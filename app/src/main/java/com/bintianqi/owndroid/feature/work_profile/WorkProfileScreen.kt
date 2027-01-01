@@ -8,7 +8,6 @@ import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -34,9 +33,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bintianqi.owndroid.R
+import com.bintianqi.owndroid.feature.WorkProfileFeatures
 import com.bintianqi.owndroid.ui.CancelTextButton
 import com.bintianqi.owndroid.ui.CheckBoxItem
-import com.bintianqi.owndroid.ui.FunctionItem
+import com.bintianqi.owndroid.ui.ConfirmInputField
+import com.bintianqi.owndroid.ui.FeatureEntryItem
 import com.bintianqi.owndroid.ui.MyScaffold
 import com.bintianqi.owndroid.ui.Notes
 import com.bintianqi.owndroid.ui.SwitchItem
@@ -50,16 +51,8 @@ fun WorkProfileScreen(
 ) {
     val privilege by vm.privilegeState.collectAsStateWithLifecycle()
     MyScaffold(R.string.work_profile, onNavigateUp, 0.dp) {
-        if (privilege.org) {
-            FunctionItem(R.string.suspend_personal_app, icon = R.drawable.block_fill0) {
-                onNavigate(Destination.SuspendPersonalApp)
-            }
-        }
-        FunctionItem(R.string.intent_filter, icon = R.drawable.filter_alt_fill0) {
-            onNavigate(Destination.CrossProfileIntentFilter)
-        }
-        FunctionItem(R.string.delete_work_profile, icon = R.drawable.delete_forever_fill0) {
-            onNavigate(Destination.DeleteWorkProfile)
+        WorkProfileFeatures.forEach {
+            FeatureEntryItem(it, privilege, vm.getShowUnavailableFeatures(), onNavigate)
         }
     }
 }
@@ -168,13 +161,7 @@ fun DeleteWorkProfileScreen(
             text = {
                 Column {
                     Text(stringResource(R.string.wipe_work_profile_warning))
-                    Spacer(Modifier.height(6.dp))
-                    OutlinedTextField(
-                        confirmation,
-                        { confirmation = it },
-                        Modifier.fillMaxWidth(),
-                        textStyle = MaterialTheme.typography.bodyLarge
-                    )
+                    ConfirmInputField(confirmation) { confirmation = it }
                 }
             },
             onDismissRequest = { warning = false },
@@ -183,7 +170,7 @@ fun DeleteWorkProfileScreen(
                     {
                         vm.deleteProfile(flags, reason)
                     },
-                    enabled = confirmation == "DELETE",
+                    enabled = confirmation == "CONFIRM",
                     colors = ButtonDefaults.textButtonColors(contentColor = colorScheme.error)
                 ) {
                     Text(stringResource(R.string.confirm))

@@ -1,6 +1,5 @@
 package com.bintianqi.owndroid.feature.applications
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -21,7 +20,6 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,10 +44,10 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bintianqi.owndroid.R
+import com.bintianqi.owndroid.ui.ListTopText
 import com.bintianqi.owndroid.ui.NavIcon
 import com.bintianqi.owndroid.ui.TopBarSearchTextField
 import com.bintianqi.owndroid.ui.navigation.Destination
@@ -59,7 +57,6 @@ import com.bintianqi.owndroid.utils.SerializableSaver
 import com.bintianqi.owndroid.utils.adaptiveInsets
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun AppChooserScreen(
     params: Destination.ApplicationsList, vm: AppChooserViewModel,
@@ -192,14 +189,7 @@ fun AppChooserScreen(
             }
             item {
                 if (packages.isNotEmpty() && filteredPackages.isEmpty()) {
-                    Text(
-                        stringResource(R.string.no_matching_apps),
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 6.dp)
-                            .alpha(0.7F),
-                        textAlign = TextAlign.Center
-                    )
+                    ListTopText(R.string.no_matching_apps)
                 }
             }
             items(sortedPackages, { it.info.name }) { app ->

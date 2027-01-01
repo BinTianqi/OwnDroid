@@ -13,6 +13,7 @@ import android.content.pm.PackageInstaller
 import android.os.Binder
 import android.os.Build.VERSION
 import android.os.IBinder
+import android.os.Process
 import android.os.UserHandle
 import android.os.UserManager
 import android.util.Log
@@ -32,7 +33,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-@SuppressLint("PrivateApi")
+@SuppressLint("SoonBlockedPrivateApi")
 fun binderWrapperDevicePolicyManager(appContext: Context): DevicePolicyManager {
     val context = appContext.createPackageContext(Dhizuku.getOwnerComponent().packageName, Context.CONTEXT_IGNORE_SECURITY)
     val manager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
@@ -47,7 +48,7 @@ fun binderWrapperDevicePolicyManager(appContext: Context): DevicePolicyManager {
     return manager
 }
 
-@SuppressLint("PrivateApi")
+@SuppressLint("SoonBlockedPrivateApi")
 private fun binderWrapperPackageInstaller(appContext: Context): PackageInstaller {
     val context = appContext.createPackageContext(Dhizuku.getOwnerComponent().packageName, Context.CONTEXT_IGNORE_SECURITY)
     val installer = context.packageManager.packageInstaller
@@ -104,7 +105,6 @@ fun retrieveNetworkLogs(app: MyApplication, token: Long) {
 val activateOrgProfileCommand = "dpm mark-profile-owner-on-organization-owned-device --user " +
         "${Binder.getCallingUid() / 100000} com.bintianqi.owndroid/com.bintianqi.owndroid.Receiver"
 
-@RequiresApi(24)
 fun retrieveSecurityLogs(app: MyApplication) {
     CoroutineScope(Dispatchers.IO).launch {
         val ph = app.container.privilegeHelper
@@ -178,7 +178,7 @@ fun doUserOperationWithContext(
     type: UserOperationType, id: Int, isUserId: Boolean
 ): Boolean {
     val um = context.getSystemService(Context.USER_SERVICE) as UserManager
-    val handle = if (isUserId && VERSION.SDK_INT >= 24) {
+    val handle = if (isUserId) {
         UserHandle.getUserHandleForUid(id * 100000)
     } else {
         um.getUserForSerialNumber(id.toLong())
@@ -211,11 +211,14 @@ class PrivilegeStatus(
     val affiliated: Boolean = false
 ) {
     val activated = device || profile
+    val userId = Process.myUid() / 100000
+    val mainUser = userId == 0
+    val version = VERSION.SDK_INT
 }
 
 fun getPrivilegeStatus(dpm: DevicePolicyManager, dar: ComponentName, dhizuku: Boolean): PrivilegeStatus {
     val profile = dpm.isProfileOwnerApp(dar.packageName)
-    val work = profile && VERSION.SDK_INT >= 24 && dpm.isManagedProfile(dar)
+    val work = profile && dpm.isManagedProfile(dar)
     return PrivilegeStatus(
         device = dpm.isDeviceOwnerApp(dar.packageName),
         profile = profile,

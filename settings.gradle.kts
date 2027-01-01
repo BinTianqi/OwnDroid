@@ -15,5 +15,5 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "OwnDroid"
-include(":app")
+include(":app", ":hidden-api")
  

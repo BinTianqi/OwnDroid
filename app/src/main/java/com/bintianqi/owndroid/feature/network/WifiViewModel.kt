@@ -41,7 +41,6 @@ class WifiViewModel(
 
     val macState = MutableStateFlow<String?>(null)
 
-    @RequiresApi(24)
     fun getMac() {
         macState.value = privilegeHelper.dpm.getWifiMacAddress(privilegeHelper.dar)
     }

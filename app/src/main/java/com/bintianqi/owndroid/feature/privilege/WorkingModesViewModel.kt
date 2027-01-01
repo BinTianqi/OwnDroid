@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
+import android.os.Process
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,6 +18,7 @@ import com.bintianqi.owndroid.MyApplication
 import com.bintianqi.owndroid.PrivilegeHelper
 import com.bintianqi.owndroid.R
 import com.bintianqi.owndroid.feature.settings.SettingsRepository
+import com.bintianqi.owndroid.utils.ACTIVATE_DEVICE_OWNER_COMMAND
 import com.bintianqi.owndroid.utils.DhizukuError
 import com.bintianqi.owndroid.utils.MyAdminComponent
 import com.bintianqi.owndroid.utils.MyRootService
@@ -29,6 +31,7 @@ import com.rosan.dhizuku.api.Dhizuku
 import com.rosan.dhizuku.api.DhizukuRequestPermissionListener
 import com.topjohnwu.superuser.ipc.RootService
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
@@ -43,23 +46,30 @@ class WorkingModesViewModel(
         ps.value = getPrivilegeStatus(dpm, dar, ph.dhizuku)
     }
 
-    @RequiresApi(24)
     fun isCreatingWorkProfileAllowed(): Boolean {
         return ph.myDpm.isProvisioningAllowed(DevicePolicyManager.ACTION_PROVISION_MANAGED_PROFILE)
     }
 
     fun activateDoByShizuku(callback: (Boolean, String?) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            useShizuku({ it.activateDeviceOwner() }, callback)
+            useShizuku({ it.executeWithBypass(ACTIVATE_DEVICE_OWNER_COMMAND) }, callback)
         }
     }
 
     fun activateDoByRoot(callback: (Boolean, String?) -> Unit) {
         val intent = Intent(application, MyRootService::class.java)
-        val conn = ActivationServiceConnection({ it.activateDeviceOwner() }, callback) {
+        val conn = ActivationServiceConnection(
+            { it.executeWithBypass(ACTIVATE_DEVICE_OWNER_COMMAND) }, callback
+        ) {
             RootService.stop(intent)
         }
         RootService.bind(intent, conn)
+    }
+
+    fun activatePoByShizuku(callback: (Boolean, String?) -> Unit) {
+        viewModelScope.launch(Dispatchers.IO) {
+            useShizuku({ it.executeWithBypass(getProfileOwnerCommand()) }, callback)
+        }
     }
 
     inner class ActivationServiceConnection(
@@ -89,10 +99,16 @@ class WorkingModesViewModel(
     @RequiresApi(28)
     fun activateDoByDhizuku(callback: (Boolean, String?) -> Unit) = ph.safeDpmCall {
         dpm.transferOwnership(dar, MyAdminComponent, null)
-        sr.update { it.privilege.dhizuku = false }
-        ph.dhizuku = false
-        updateStatus()
-        callback(true, null)
+        // Users can block ownership transferring in newer versions of Dhizuku app.
+        // So check if the privilege is successfully transferred.
+        if (ph.myDpm.isDeviceOwnerApp(application.packageName)) {
+            sr.update { it.privilege.dhizuku = false }
+            ph.dhizuku = false
+            updateStatus()
+            callback(true, null)
+        } else {
+            callback(false, null)
+        }
     }
 
     fun activateDhizukuMode(callback: (Boolean, String?) -> Unit) {
@@ -147,7 +163,7 @@ class WorkingModesViewModel(
         } else {
             if (ps.value.device) {
                 ph.myDpm.clearDeviceOwnerApp(application.packageName)
-            } else if (Build.VERSION.SDK_INT >= 24) {
+            } else {
                 ph.myDpm.clearProfileOwner(MyAdminComponent)
             }
         }
@@ -171,15 +187,23 @@ class WorkingModesViewModel(
         val connection = ActivationServiceConnection(callback, resultCallback) {
             Shizuku.unbindUserService(shizukuArgs, it, true)
         }
+        fun bindService() {
+            Shizuku.bindUserService(shizukuArgs, connection)
+            viewModelScope.launch {
+                delay(5000)
+                Shizuku.unbindUserService(shizukuArgs, connection, true)
+                resultCallback(false, application.getString(R.string.timeout))
+            }
+        }
         try {
             if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                Shizuku.bindUserService(shizukuArgs, connection)
+                bindService()
             } else if (Shizuku.shouldShowRequestPermissionRationale()) {
                 resultCallback(false, application.getString(R.string.permission_denied))
             } else {
                 fun requestPermissionResultListener(requestCode: Int, grantResult: Int) {
                     if (grantResult == PackageManager.PERMISSION_GRANTED) {
-                        Shizuku.bindUserService(shizukuArgs, connection)
+                        bindService()
                     } else {
                         resultCallback(false, application.getString(R.string.permission_denied))
                     }
@@ -192,5 +216,10 @@ class WorkingModesViewModel(
             e.printStackTrace()
             resultCallback(false, application.getString(R.string.failed))
         }
+    }
+
+    fun getProfileOwnerCommand(): String {
+        val userId = Process.myUid() / 100000
+        return "dpm set-profile-owner --user $userId com.bintianqi.owndroid/.Receiver"
     }
 }

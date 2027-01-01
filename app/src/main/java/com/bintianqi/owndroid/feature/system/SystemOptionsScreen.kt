@@ -81,7 +81,7 @@ fun SystemOptionsScreen(vm: SystemOptionsViewModel, onNavigateUp: () -> Unit) {
             Notes(R.string.info_backup_service, HorizontalPadding)
             Spacer(Modifier.height(10.dp))
         }
-        if (VERSION.SDK_INT >= 24 && privilege.work) {
+        if (privilege.work) {
             SwitchItem(
                 R.string.disable_bt_contact_share, status.btContactSharingDisabled,
                 vm::setBtContactSharingDisabled, R.drawable.account_circle_fill0

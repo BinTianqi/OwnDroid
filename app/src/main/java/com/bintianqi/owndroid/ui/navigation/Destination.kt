@@ -3,6 +3,7 @@ package com.bintianqi.owndroid.ui.navigation
 import androidx.navigation3.runtime.NavKey
 import com.bintianqi.owndroid.feature.applications.AppChooserFilter
 import com.bintianqi.owndroid.feature.applications.AppChooserMode
+import com.bintianqi.owndroid.feature.password.PasswordDialogType
 import kotlinx.serialization.Serializable
 
 sealed class Destination : NavKey {
@@ -11,6 +12,7 @@ sealed class Destination : NavKey {
     }
 
     @Serializable object Home : Destination()
+    @Serializable object Search : Destination()
 
     @Serializable class WorkingModes(val canNavigateUp: Boolean) : Destination()
     @Serializable object DhizukuServerSettings : Destination()
@@ -20,6 +22,11 @@ sealed class Destination : NavKey {
     @Serializable object TransferOwnership : Destination()
 
     @Serializable object System : Destination()
+    @Serializable object Reboot : Destination()
+    @Serializable object BugReport : Destination()
+    @Serializable object OrgName : Destination()
+    @Serializable object OrgId : Destination()
+    @Serializable object EnrollmentId : Destination()
     @Serializable object SystemOptions : Destination()
     @Serializable object Keyguard : Destination()
     @Serializable object HardwareMonitor : Destination()
@@ -49,7 +56,7 @@ sealed class Destination : NavKey {
     @Serializable object NetworkStats : Destination()
     @Serializable object NetworkStatsViewer : Destination()
     @Serializable object PrivateDns : Destination()
-    @Serializable object AlwaysOnVpnPackage : Destination()
+    @Serializable object AlwaysOnVpn : Destination()
     @Serializable object RecommendedGlobalProxy : Destination()
     @Serializable object NetworkLogging : Destination()
     @Serializable object PreferentialNetworkService : Destination()
@@ -61,7 +68,7 @@ sealed class Destination : NavKey {
     @Serializable object CreateWorkProfile : Destination()
     @Serializable object SuspendPersonalApp : Destination()
     @Serializable object CrossProfileIntentFilter : Destination()
-    @Serializable class AddCrossProfileIntentFilter(val editingId: Int) : Destination()
+    @Serializable class AddCrossProfileIntentFilter(val editingId: Long) : Destination()
     @Serializable object CrossProfileIntentFilterPresets: Destination()
     @Serializable object DeleteWorkProfile : Destination()
 
@@ -106,6 +113,8 @@ sealed class Destination : NavKey {
     @Serializable object UserRestrictionEditor : Destination()
 
     @Serializable object Users : Destination()
+    @Serializable object Logout : Destination()
+    @Serializable object ChangeUserIcon : Destination()
     @Serializable object UsersOptions : Destination()
     @Serializable object UserInfo : Destination()
     @Serializable object UserOperation : Destination()
@@ -115,6 +124,7 @@ sealed class Destination : NavKey {
     @Serializable object UserSessionMessage : Destination()
 
     @Serializable object Password : Destination()
+    @Serializable class PasswordConfig(val type: PasswordDialogType) : Destination()
     @Serializable object PasswordInfo : Destination()
     @Serializable object ResetPasswordToken : Destination()
     @Serializable object ResetPassword : Destination()

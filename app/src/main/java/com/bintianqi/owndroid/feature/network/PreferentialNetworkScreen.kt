@@ -19,7 +19,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -51,7 +51,6 @@ import com.bintianqi.owndroid.ui.SwitchItem
 import com.bintianqi.owndroid.ui.navigation.Destination
 import com.bintianqi.owndroid.utils.HorizontalPadding
 
-@OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(33)
 @Composable
 fun PreferentialNetworkServiceScreen(
@@ -146,7 +145,6 @@ fun PreferentialNetworkServiceScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @RequiresApi(33)
 @Composable
 fun AddPreferentialNetworkServiceConfigScreen(

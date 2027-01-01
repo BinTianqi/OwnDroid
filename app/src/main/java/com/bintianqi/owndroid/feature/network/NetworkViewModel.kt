@@ -8,14 +8,20 @@ import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModel
 import com.bintianqi.owndroid.PrivilegeHelper
+import com.bintianqi.owndroid.feature.settings.SettingsRepository
 import com.bintianqi.owndroid.utils.PrivilegeStatus
 import com.bintianqi.owndroid.utils.ToastChannel
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class NetworkViewModel(
-    val ph: PrivilegeHelper, val toastChannel: ToastChannel,
+    val ph: PrivilegeHelper, val toastChannel: ToastChannel, val settingsRepo: SettingsRepository,
     val ps: MutableStateFlow<PrivilegeStatus>
 ) : ViewModel() {
+
+    fun getShowUnavailableFeatures(): Boolean {
+        return settingsRepo.data.showUnavailableFeatures
+    }
+
     // Lockdown admin configured networks
     val lanEnabledState = MutableStateFlow(false)
 
@@ -48,7 +54,7 @@ class NetworkViewModel(
         privateDnsHostState.value = host
     }
 
-    @Suppress("PrivateApi")
+    @Suppress("SoonBlockedPrivateApi")
     @RequiresApi(29)
     fun applyPrivateDnsConf() = ph.safeDpmCall {
         val result = try {
@@ -70,7 +76,6 @@ class NetworkViewModel(
     val alwaysOnVpnPackageState = MutableStateFlow("")
     val alwaysOnVpnLockdownState = MutableStateFlow(false)
 
-    @RequiresApi(24)
     fun getAlwaysOnVpnPackage() = ph.safeDpmCall {
         alwaysOnVpnPackageState.value = dpm.getAlwaysOnVpnPackage(dar) ?: ""
     }
@@ -88,7 +93,6 @@ class NetworkViewModel(
         alwaysOnVpnLockdownState.value = state
     }
 
-    @RequiresApi(24)
     fun applyAlwaysOnVpn() = ph.safeDpmCall {
         val result = try {
             dpm.setAlwaysOnVpnPackage(
@@ -101,7 +105,6 @@ class NetworkViewModel(
         toastChannel.sendStatus(result)
     }
 
-    @RequiresApi(24)
     fun clearAlwaysOnVpnConfig() = ph.safeDpmCall {
         dpm.setAlwaysOnVpnPackage(dar, null, false)
         alwaysOnVpnPackageState.value = ""

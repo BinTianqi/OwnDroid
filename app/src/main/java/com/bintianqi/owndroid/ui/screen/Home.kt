@@ -1,6 +1,5 @@
 package com.bintianqi.owndroid.ui.screen
 
-import android.os.Build.VERSION
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,8 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -38,7 +37,6 @@ import com.bintianqi.owndroid.utils.PrivilegeStatus
 import com.bintianqi.owndroid.utils.adaptiveInsets
 import kotlinx.coroutines.flow.StateFlow
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
     privilegeState: StateFlow<PrivilegeStatus>, onNavigate: (Destination) -> Unit
@@ -51,6 +49,9 @@ fun HomeScreen(
             LargeTopAppBar(
                 { Text(stringResource(R.string.app_name)) },
                 actions = {
+                    IconButton({ onNavigate(Destination.Search) }) {
+                        Icon(Icons.Default.Search, stringResource(R.string.search))
+                    }
                     IconButton({ onNavigate(Destination.WorkingModes(true)) }) {
                         Icon(
                             painterResource(R.drawable.security_fill0), null
@@ -89,10 +90,8 @@ fun HomeScreen(
                 HomePageItem(R.string.applications_state, R.drawable.tune_fill0) {
                     onNavigate(Destination.ApplicationFeatures)
                 }
-                if (VERSION.SDK_INT >= 24) {
-                    HomePageItem(R.string.user_restriction, R.drawable.person_off) {
-                        onNavigate(Destination.UserRestriction)
-                    }
+                HomePageItem(R.string.user_restriction, R.drawable.person_off) {
+                    onNavigate(Destination.UserRestriction)
                 }
                 HomePageItem(R.string.users, R.drawable.manage_accounts_fill0) {
                     onNavigate(Destination.Users)

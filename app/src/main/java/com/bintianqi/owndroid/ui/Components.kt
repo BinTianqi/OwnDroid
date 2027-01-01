@@ -29,7 +29,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
@@ -63,8 +62,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.bintianqi.owndroid.utils.HorizontalPadding
 import com.bintianqi.owndroid.R
+import com.bintianqi.owndroid.feature.FeatureEntry
+import com.bintianqi.owndroid.ui.navigation.Destination
+import com.bintianqi.owndroid.utils.HorizontalPadding
+import com.bintianqi.owndroid.utils.PrivilegeStatus
 import com.bintianqi.owndroid.utils.adaptiveInsets
 import com.bintianqi.owndroid.utils.isValidPackageName
 import com.bintianqi.owndroid.utils.parsePackageNames
@@ -74,12 +76,14 @@ fun FunctionItem(
     @StringRes title: Int,
     desc: String? = null,
     @DrawableRes icon: Int? = null,
+    enabled: Boolean = true,
     operation: () -> Unit
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = operation)
+            .alpha(if (enabled) 1.0f else 0.5f)
+            .clickable(enabled, onClick = operation)
             .padding(start = 25.dp, end = 15.dp)
             .padding(vertical = 12.dp + (if (desc != "") 0 else 3).dp),
         verticalAlignment = Alignment.CenterVertically
@@ -291,7 +295,6 @@ fun Notes(@StringRes strID: Int, horizonPadding: Dp = 0.dp) {
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyScaffold(
     @StringRes title: Int,
@@ -326,7 +329,6 @@ fun MyScaffold(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyLazyScaffold(
     @StringRes title: Int,
@@ -356,7 +358,6 @@ fun MyLazyScaffold(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MySmallTitleScaffold(
     @StringRes title: Int,
@@ -475,15 +476,20 @@ fun TopBarSearchTextField(
 }
 
 @Composable
-fun NoneText() {
+fun ListTopText(text: Int) {
     Text(
-        stringResource(R.string.none),
+        stringResource(text),
         Modifier
             .fillMaxWidth()
             .padding(top = 5.dp)
             .alpha(0.7F),
         textAlign = TextAlign.Center
     )
+}
+
+@Composable
+fun NoneText() {
+    ListTopText(R.string.none)
 }
 
 @Composable
@@ -498,4 +504,28 @@ fun ConfirmTextButton(enabled: Boolean = true, onClick: () -> Unit) {
     TextButton(onClick, enabled = enabled) {
         Text(stringResource(R.string.confirm))
     }
+}
+
+@Composable
+fun FeatureEntryItem(
+    feature: FeatureEntry, privilege: PrivilegeStatus, showUnavailable: Boolean,
+    navigate: (Destination) -> Unit
+) {
+    val available = feature.checkAvailable(privilege)
+    if (available || showUnavailable) {
+        FunctionItem(feature.name, icon = feature.icon, enabled = available) {
+            navigate(feature.destination)
+        }
+    }
+}
+
+@Composable
+fun ConfirmInputField(value: String, onValueChange: (String) -> Unit) {
+    Text(stringResource(R.string.enter_confirm_to_continue), Modifier.padding(vertical = 4.dp))
+    OutlinedTextField(
+        value, onValueChange,
+        Modifier.fillMaxWidth(),
+        textStyle = MaterialTheme.typography.bodyLarge,
+        singleLine = true
+    )
 }

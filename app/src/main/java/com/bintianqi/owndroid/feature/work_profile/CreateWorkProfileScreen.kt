@@ -63,7 +63,7 @@ fun CreateWorkProfileScreen(
                 }
             }
         }
-        if (VERSION.SDK_INT >= 24) FullWidthCheckBoxItem(
+        FullWidthCheckBoxItem(
             R.string.skip_encryption, skipEncrypt
         ) { skipEncrypt = it }
         if (VERSION.SDK_INT >= 33) FullWidthCheckBoxItem(
@@ -82,7 +82,8 @@ fun CreateWorkProfileScreen(
             },
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = HorizontalPadding)
+                .padding(horizontal = HorizontalPadding),
+            enabled = !migrateAccount || (migrateAccountName.isNotBlank() && migrateAccountType.isNotBlank())
         ) {
             Text(stringResource(R.string.create))
         }

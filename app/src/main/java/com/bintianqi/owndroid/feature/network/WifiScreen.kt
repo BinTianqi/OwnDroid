@@ -37,7 +37,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
@@ -95,7 +95,6 @@ import com.google.accompanist.permissions.rememberPermissionState
 import kotlinx.coroutines.launch
 
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WifiScreen(
     vm: WifiViewModel, navigate: (Destination) -> Unit, navigateUp: () -> Unit
@@ -184,7 +183,7 @@ private fun WifiOverviewScreen(
                 Text(stringResource(R.string.reconnect))
             }
         }
-        if (VERSION.SDK_INT >= 24 && (privilege.device || privilege.org)) {
+        if (privilege.device || privilege.org) {
             FunctionItem(R.string.wifi_mac_address) { macDialog = true }
         }
         if (VERSION.SDK_INT >= 33 && (privilege.device || privilege.org)) {
@@ -196,7 +195,7 @@ private fun WifiOverviewScreen(
             }
         }
     }
-    if (macDialog && VERSION.SDK_INT >= 24) {
+    if (macDialog) {
         val mac by vm.macState.collectAsState()
         LaunchedEffect(Unit) {
             vm.getMac()
@@ -341,7 +340,6 @@ private fun SavedNetworks(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UpdateNetworkScreen(
     vm: WifiViewModel, onNavigateUp: () -> Unit
@@ -368,7 +366,6 @@ fun UnchangedMenuItem(onClick: () -> Unit) {
     DropdownMenuItem({ Text(stringResource(R.string.unchanged)) }, onClick)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AddNetworkScreenContent(
     vm: WifiViewModel, onNavigateUp: () -> Unit

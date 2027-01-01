@@ -12,9 +12,7 @@ import android.app.admin.DevicePolicyManager.PASSWORD_QUALITY_SOMETHING
 import android.app.admin.DevicePolicyManager.PASSWORD_QUALITY_UNSPECIFIED
 import android.app.admin.DevicePolicyManager.RESET_PASSWORD_DO_NOT_ASK_CREDENTIALS_ON_BOOT
 import android.app.admin.DevicePolicyManager.RESET_PASSWORD_REQUIRE_ENTRY
-import android.content.Context
 import android.os.Build.VERSION
-import android.os.UserManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.RequiresApi
@@ -25,13 +23,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme.colorScheme
 import androidx.compose.material3.MaterialTheme.typography
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,21 +42,20 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bintianqi.owndroid.R
+import com.bintianqi.owndroid.feature.PasswordFeatures
 import com.bintianqi.owndroid.ui.CancelTextButton
 import com.bintianqi.owndroid.ui.CheckBoxItem
 import com.bintianqi.owndroid.ui.ConfirmTextButton
+import com.bintianqi.owndroid.ui.FeatureEntryItem
 import com.bintianqi.owndroid.ui.FullWidthCheckBoxItem
 import com.bintianqi.owndroid.ui.FullWidthRadioButtonItem
-import com.bintianqi.owndroid.ui.FunctionItem
 import com.bintianqi.owndroid.ui.InfoItem
 import com.bintianqi.owndroid.ui.MyScaffold
 import com.bintianqi.owndroid.ui.Notes
@@ -73,160 +70,113 @@ import com.bintianqi.owndroid.utils.yesOrNo
 fun PasswordScreen(
     vm: PasswordViewModel, onNavigateUp: () -> Unit, onNavigate: (Destination) -> Unit
 ) {
-    val context = LocalContext.current
     val privilege by vm.privilegeState.collectAsStateWithLifecycle()
-    var dialog by rememberSaveable { mutableIntStateOf(0) }
     MyScaffold(R.string.password_and_keyguard, onNavigateUp, 0.dp) {
-        FunctionItem(R.string.password_info, icon = R.drawable.info_fill0) {
-            onNavigate(Destination.PasswordInfo)
-        }
-        if (vm.getDisplayDangerousFeatures()) {
-            if (VERSION.SDK_INT >= 26) {
-                FunctionItem(R.string.reset_password_token, icon = R.drawable.key_vertical_fill0) {
-                    onNavigate(Destination.ResetPasswordToken)
-                }
-            }
-            FunctionItem(R.string.reset_password, icon = R.drawable.lock_reset_fill0) {
-                onNavigate(Destination.ResetPassword)
-            }
-        }
-        if (VERSION.SDK_INT >= 31) {
-            FunctionItem(R.string.required_password_complexity, icon = R.drawable.password_fill0) {
-                onNavigate(Destination.RequiredPasswordComplexity)
-            }
-        }
-        FunctionItem(
-            R.string.disable_keyguard_features, icon = R.drawable.screen_lock_portrait_fill0
-        ) {
-            onNavigate(Destination.KeyguardDisabledFeatures)
-        }
-        if (privilege.device) {
-            FunctionItem(R.string.max_time_to_lock, icon = R.drawable.schedule_fill0) { dialog = 1 }
-            FunctionItem(
-                R.string.pwd_expiration_timeout, icon = R.drawable.lock_clock_fill0
-            ) { dialog = 3 }
-            if (vm.getDisplayDangerousFeatures()) {
-                FunctionItem(
-                    R.string.max_pwd_fail, icon = R.drawable.no_encryption_fill0
-                ) { dialog = 4 }
-            }
-        }
-        if (VERSION.SDK_INT >= 26) {
-            FunctionItem(
-                R.string.required_strong_auth_timeout, icon = R.drawable.fingerprint_off_fill0
-            ) { dialog = 2 }
-        }
-        FunctionItem(R.string.pwd_history, icon = R.drawable.history_fill0) { dialog = 5 }
-        if (VERSION.SDK_INT < 31) {
-            FunctionItem(R.string.required_password_quality, icon = R.drawable.password_fill0) {
-                onNavigate(Destination.RequiredPasswordQuality)
-            }
+        PasswordFeatures.forEach {
+            FeatureEntryItem(it, privilege, vm.getShowUnavailableFeatures(), onNavigate)
         }
     }
-    if (dialog != 0) {
-        val input by when (dialog) {
-            1 -> vm.maxTimeToLockState
-            2 -> vm.strongAutoTimeoutState
-            3 -> vm.expirationTimeoutState
-            4 -> vm.maxFailedForWipeState
-            else -> vm.historyLengthState
-        }.collectAsState()
-        LaunchedEffect(Unit) {
-            when (dialog) {
-                1 -> vm.getMaxTimeToLock()
-                2 -> vm.getStrongAuthTimeout()
-                3 -> vm.getExpirationTimeout()
-                4 -> vm.getMaxFailedForWipe()
-                5 -> vm.getHistoryLength()
-            }
+}
+
+enum class PasswordDialogType {
+    MaxTimeToLock, StrongAuthTimeout, ExpirationTimeout, MaxFailedForWipe, HistoryLength
+}
+
+@Suppress("NewApi")
+@Composable
+fun PasswordConfigurationDialog(
+    vm: PasswordViewModel, dialogType: PasswordDialogType, navigateUp: () -> Unit
+) {
+    val input by when (dialogType) {
+        PasswordDialogType.MaxTimeToLock -> vm.maxTimeToLockState
+        PasswordDialogType.StrongAuthTimeout -> vm.strongAutoTimeoutState
+        PasswordDialogType.ExpirationTimeout -> vm.expirationTimeoutState
+        PasswordDialogType.MaxFailedForWipe -> vm.maxFailedForWipeState
+        PasswordDialogType.HistoryLength -> vm.historyLengthState
+    }.collectAsState()
+    LaunchedEffect(Unit) {
+        when (dialogType) {
+            PasswordDialogType.MaxTimeToLock -> vm.getMaxTimeToLock()
+            PasswordDialogType.StrongAuthTimeout -> vm.getStrongAuthTimeout()
+            PasswordDialogType.ExpirationTimeout -> vm.getExpirationTimeout()
+            PasswordDialogType.MaxFailedForWipe -> vm.getMaxFailedForWipe()
+            PasswordDialogType.HistoryLength -> vm.getHistoryLength()
         }
-        AlertDialog(
-            title = {
-                Text(
-                    stringResource(
-                        when (dialog) {
-                            1 -> R.string.max_time_to_lock
-                            2 -> R.string.required_strong_auth_timeout
-                            3 -> R.string.pwd_expiration_timeout
-                            4 -> R.string.max_pwd_fail
-                            5 -> R.string.pwd_history
-                            else -> R.string.password
-                        }
-                    )
+    }
+    val titleText = when (dialogType) {
+        PasswordDialogType.MaxTimeToLock -> R.string.max_time_to_lock
+        PasswordDialogType.StrongAuthTimeout -> R.string.required_strong_auth_timeout
+        PasswordDialogType.ExpirationTimeout -> R.string.pwd_expiration_timeout
+        PasswordDialogType.MaxFailedForWipe -> R.string.max_pwd_fail
+        PasswordDialogType.HistoryLength -> R.string.pwd_history
+    }
+    val fieldLabel = when (dialogType) {
+        PasswordDialogType.HistoryLength -> R.string.length
+        PasswordDialogType.MaxFailedForWipe -> R.string.max_pwd_fail_textfield
+        else -> R.string.time_unit_ms
+    }
+    val helpingText = when (dialogType) {
+        PasswordDialogType.MaxTimeToLock -> R.string.info_screen_timeout
+        PasswordDialogType.StrongAuthTimeout -> R.string.info_required_strong_auth_timeout
+        PasswordDialogType.ExpirationTimeout -> R.string.info_password_expiration_timeout
+        PasswordDialogType.MaxFailedForWipe -> {
+            if (vm.isSystemUser()) R.string.info_max_failed_password_system_user
+            else R.string.info_max_failed_password_other_user
+        }
+        PasswordDialogType.HistoryLength -> R.string.info_password_history_length
+    }
+    fun setInputValue(input: String) {
+        when (dialogType) {
+            PasswordDialogType.MaxTimeToLock -> vm.setMaxTimeToLock(input)
+            PasswordDialogType.StrongAuthTimeout -> vm.setStrongAuthTimeout(input)
+            PasswordDialogType.ExpirationTimeout -> vm.setExpirationTimeout(input)
+            PasswordDialogType.MaxFailedForWipe -> vm.setMaxFailedForWipe(input)
+            PasswordDialogType.HistoryLength -> vm.setHistoryLength(input)
+        }
+    }
+    fun applyConfig() {
+        when (dialogType) {
+            PasswordDialogType.MaxTimeToLock -> vm.applyMaxTimeToLock()
+            PasswordDialogType.StrongAuthTimeout -> vm.applyStrongAuthTimeout()
+            PasswordDialogType.ExpirationTimeout -> vm.applyExpirationTimeout()
+            PasswordDialogType.MaxFailedForWipe -> vm.applyMaxFailedForWipe()
+            PasswordDialogType.HistoryLength -> vm.applyHistoryLength()
+        }
+    }
+    AlertDialog(
+        title = { Text(stringResource(titleText)) },
+        text = {
+            Column {
+                OutlinedTextField(
+                    input, ::setInputValue,
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    label = { Text(stringResource(fieldLabel)) },
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number, imeAction = ImeAction.Done
+                    ),
+                    textStyle = typography.bodyLarge
                 )
-            },
-            text = {
-                val um = context.getSystemService(Context.USER_SERVICE) as UserManager
-                Column {
-                    OutlinedTextField(
-                        input, {
-                            when (dialog) {
-                                1 -> vm.setMaxTimeToLock(it)
-                                2 -> vm.setStrongAuthTimeout(it)
-                                3 -> vm.setExpirationTimeout(it)
-                                4 -> vm.setMaxFailedForWipe(it)
-                                5 -> vm.setHistoryLength(it)
-                            }
-                        },
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp),
-                        label = {
-                            Text(
-                                stringResource(
-                                    when (dialog) {
-                                        1, 2, 3 -> R.string.time_unit_ms
-                                        4 -> R.string.max_pwd_fail_textfield
-                                        5 -> R.string.length
-                                        else -> R.string.password
-                                    }
-                                )
-                            )
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            keyboardType = KeyboardType.Number, imeAction = ImeAction.Done
-                        ),
-                        textStyle = typography.bodyLarge
-                    )
-                    Text(
-                        stringResource(
-                            when (dialog) {
-                                1 -> R.string.info_screen_timeout
-                                2 -> R.string.info_required_strong_auth_timeout
-                                3 -> R.string.info_password_expiration_timeout
-                                4 -> if (um.isSystemUser) R.string.info_max_failed_password_system_user else R.string.info_max_failed_password_other_user
-                                5 -> R.string.info_password_history_length
-                                else -> R.string.password
-                            }
-                        )
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    {
-                        when (dialog) {
-                            1 -> vm.applyMaxTimeToLock()
-                            2 -> vm.applyStrongAuthTimeout()
-                            3 -> vm.applyExpirationTimeout()
-                            4 -> vm.applyMaxFiledForWipe()
-                            5 -> vm.applyHistoryLength()
-                        }
-                        dialog = 0
-                    },
-                    enabled = input.toLongOrNull() != null
-                ) {
-                    Text(stringResource(R.string.apply))
-                }
-            },
-            dismissButton = {
-                CancelTextButton { dialog = 0 }
-            },
-            onDismissRequest = {
-                dialog = 0
+                Text(stringResource(helpingText))
             }
-        )
-    }
+        },
+        confirmButton = {
+            TextButton(
+                {
+                    applyConfig()
+                    navigateUp()
+                },
+                enabled = input.toLongOrNull() != null
+            ) {
+                Text(stringResource(R.string.apply))
+            }
+        },
+        dismissButton = {
+            CancelTextButton(navigateUp)
+        },
+        onDismissRequest = navigateUp
+    )
 }
 
 fun getComplexityText(complexity: Int): Int {
@@ -327,10 +277,10 @@ fun ResetPasswordTokenScreen(
 
 @Composable
 fun ResetPasswordScreen(vm: PasswordViewModel, onNavigateUp: () -> Unit) {
-    var password by rememberSaveable { mutableStateOf("") }
     var token by rememberSaveable { mutableStateOf("") }
     var flags by rememberSaveable { mutableIntStateOf(0) }
-    var confirmPassword by rememberSaveable { mutableStateOf("") }
+    val passwordState = rememberTextFieldState()
+    val confirmPasswordState = rememberTextFieldState()
     MyScaffold(R.string.reset_password, onNavigateUp) {
         if (VERSION.SDK_INT >= 26) {
             OutlinedTextField(
@@ -341,25 +291,23 @@ fun ResetPasswordScreen(vm: PasswordViewModel, onNavigateUp: () -> Unit) {
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
             )
         }
-        OutlinedTextField(
-            password, { password = it },
+        OutlinedSecureTextField(
+            passwordState,
             Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.password)) },
-            isError = password.length in 1..3,
+            isError = passwordState.text.length in 1..3,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password, imeAction = ImeAction.Next
             ),
-            visualTransformation = PasswordVisualTransformation()
         )
-        OutlinedTextField(
-            confirmPassword, { confirmPassword = it },
+        OutlinedSecureTextField(
+            confirmPasswordState,
             Modifier.fillMaxWidth(),
             label = { Text(stringResource(R.string.confirm_password)) },
-            isError = confirmPassword != password,
+            isError = confirmPasswordState.text != passwordState.text,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password, imeAction = ImeAction.Done
             ),
-            visualTransformation = PasswordVisualTransformation()
         )
         Spacer(Modifier.padding(vertical = 5.dp))
         CheckBoxItem(
@@ -373,11 +321,10 @@ fun ResetPasswordScreen(vm: PasswordViewModel, onNavigateUp: () -> Unit) {
         Spacer(Modifier.padding(vertical = 5.dp))
         Button(
             {
-                vm.resetPassword(password, token, flags)
+                vm.resetPassword(passwordState.text.toString(), token, flags)
             },
             Modifier.fillMaxWidth(),
-            password == confirmPassword,
-            colors = ButtonDefaults.buttonColors(colorScheme.error, colorScheme.onError)
+            passwordState.text.length !in 1..3 && confirmPasswordState.text == passwordState.text,
         ) {
             Text(stringResource(R.string.reset_password))
         }

@@ -45,6 +45,7 @@ import com.bintianqi.owndroid.feature.applications.AppChooserViewModel
 import com.bintianqi.owndroid.ui.ConfirmTextButton
 import com.bintianqi.owndroid.ui.NavTransition
 import com.bintianqi.owndroid.ui.navigation.Destination
+import com.bintianqi.owndroid.ui.navigation.OverlaySceneStrategy
 import com.bintianqi.owndroid.ui.navigation.myEntryProvider
 import com.bintianqi.owndroid.ui.navigation.rememberSharedViewModelStoreNavEntryDecorator
 import com.bintianqi.owndroid.ui.screen.AppLockDialog
@@ -111,7 +112,7 @@ class MainActivity : FragmentActivity() {
                 LaunchedEffect(Unit) {
                     if (!myApp.container.privilegeState.value.activated) {
                         backstack.add(Destination.WorkingModes(false))
-                        backstack.removeFirstOrNull()
+                        while (backstack.size > 1) backstack.removeFirstOrNull()
                     }
                 }
                 val blurMod = if (appLockDialog) {
@@ -126,6 +127,7 @@ class MainActivity : FragmentActivity() {
                     onBack = {
                         backstack.removeLastOrNull()
                     },
+                    sceneStrategies = listOf(OverlaySceneStrategy()),
                     entryDecorators = listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),
                         rememberSharedViewModelStoreNavEntryDecorator()
@@ -159,14 +161,13 @@ class MainActivity : FragmentActivity() {
                     AppLockDialog(
                         myApp.container.settingsRepo.data.appLock,
                         onSucceed = { appLockDialog = false },
-                        onDismiss = { moveTaskToBack(true) },
-                        verifyTotp = { code -> myApp.container.unlockManager.verifyCode(code) }
+                        onDismiss = { moveTaskToBack(true) }
                     )
                 }
                 DisposableEffect(lifecycleOwner) {
                     val observer = LifecycleEventObserver { _, event ->
                         if (
-                            settingsRepo.data.appLock.isActive &&
+                            (settingsRepo.data.appLock.isActive()) &&
                             (event == Lifecycle.Event.ON_CREATE ||
                                     (event == Lifecycle.Event.ON_RESUME &&
                                             settingsRepo.data.appLock.lockWhenLeaving))

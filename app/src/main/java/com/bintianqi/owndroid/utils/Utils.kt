@@ -112,7 +112,6 @@ val HorizontalPadding = 16.dp
 
 val BottomPadding = 60.dp
 
-@OptIn(ExperimentalStdlibApi::class)
 fun String.hash(): String {
     val md = MessageDigest.getInstance("SHA-256")
     return md.digest(this.encodeToByteArray()).toHexString()
@@ -121,7 +120,6 @@ fun String.hash(): String {
 val MyAdminComponent = ComponentName.unflattenFromString("com.bintianqi.owndroid/.Receiver")!!
 
 
-@OptIn(ExperimentalStdlibApi::class)
 fun getPackageSignature(info: PackageInfo): String? {
     val signatures = if (VERSION.SDK_INT >= 28) info.signingInfo?.apkContentsSigners else info.signatures
     return signatures?.firstOrNull()?.toByteArray()
@@ -184,7 +182,7 @@ fun registerPackageRemovedReceiver(
 fun parsePackageNames(input: String) = input.lines().filter { it.isNotEmpty() }
 
 val getInstalledAppsFlags =
-    if(VERSION.SDK_INT >= 24) PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES else 0
+    PackageManager.MATCH_DISABLED_COMPONENTS or PackageManager.MATCH_UNINSTALLED_PACKAGES
 
 fun searchInString(query: String, content: String)
         = query.split(' ').all { content.contains(it, true) }
@@ -284,4 +282,9 @@ fun formatMinutes(totalMinutes: Int): String {
 
 fun formatTimeRange(start: Int, end: Int): String {
     return formatMinutes(start) + " - " + formatMinutes(end)
+}
+
+val DefaultJson = Json {
+    explicitNulls = false
+    ignoreUnknownKeys = true
 }

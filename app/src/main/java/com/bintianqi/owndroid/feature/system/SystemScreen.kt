@@ -59,12 +59,14 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.bintianqi.owndroid.R
+import com.bintianqi.owndroid.feature.SystemFeatures
 import com.bintianqi.owndroid.ui.CancelTextButton
 import com.bintianqi.owndroid.ui.CheckBoxItem
+import com.bintianqi.owndroid.ui.ConfirmInputField
 import com.bintianqi.owndroid.ui.ConfirmTextButton
+import com.bintianqi.owndroid.ui.FeatureEntryItem
 import com.bintianqi.owndroid.ui.FullWidthCheckBoxItem
 import com.bintianqi.owndroid.ui.FullWidthRadioButtonItem
-import com.bintianqi.owndroid.ui.FunctionItem
 import com.bintianqi.owndroid.ui.InfoItem
 import com.bintianqi.owndroid.ui.ListItem
 import com.bintianqi.owndroid.ui.MyLazyScaffold
@@ -77,202 +79,136 @@ import com.bintianqi.owndroid.utils.BottomPadding
 import com.bintianqi.owndroid.utils.HorizontalPadding
 import com.bintianqi.owndroid.utils.yesOrNo
 import com.google.accompanist.drawablepainter.rememberDrawablePainter
-import kotlinx.coroutines.delay
 
 @Composable
 fun SystemScreen(
     vm: SystemViewModel, onNavigateUp: () -> Unit, onNavigate: (Destination) -> Unit
 ) {
     val privilege by vm.privilegeState.collectAsStateWithLifecycle()
-    // 1: reboot, 2: bug report, 3: org name, 4: org id, 5: enrollment specific id
-    var dialog by rememberSaveable { mutableIntStateOf(0) }
     MyScaffold(R.string.system, onNavigateUp, 0.dp) {
-        FunctionItem(R.string.options, icon = R.drawable.tune_fill0) {
-            onNavigate(Destination.SystemOptions)
-        }
-        FunctionItem(R.string.keyguard, icon = R.drawable.screen_lock_portrait_fill0) {
-            onNavigate(Destination.Keyguard)
-        }
-        if (VERSION.SDK_INT >= 24 && privilege.device && !privilege.dhizuku)
-            FunctionItem(R.string.hardware_monitor, icon = R.drawable.memory_fill0) {
-                onNavigate(Destination.HardwareMonitor)
-            }
-        FunctionItem(R.string.default_input_method, icon = R.drawable.keyboard_fill0) {
-            onNavigate(Destination.DefaultInputMethod)
-        }
-        if (VERSION.SDK_INT >= 24 && privilege.device) {
-            FunctionItem(R.string.reboot, icon = R.drawable.restart_alt_fill0) { dialog = 1 }
-        }
-        if (VERSION.SDK_INT >= 24 && privilege.device && (VERSION.SDK_INT < 28 || privilege.affiliated)) {
-            FunctionItem(R.string.bug_report, icon = R.drawable.bug_report_fill0) { dialog = 2 }
-        }
-        if (VERSION.SDK_INT >= 28 && (privilege.device || privilege.org)) {
-            FunctionItem(R.string.time, icon = R.drawable.schedule_fill0) {
-                onNavigate(Destination.Time)
-            }
-        }
-        if (VERSION.SDK_INT >= 35 && (privilege.device || (privilege.profile && privilege.affiliated)))
-            FunctionItem(R.string.content_protection_policy, icon = R.drawable.search_fill0) {
-                onNavigate(Destination.ContentProtectionPolicy)
-            }
-        FunctionItem(R.string.permission_policy, icon = R.drawable.key_fill0) {
-            onNavigate(Destination.PermissionPolicy)
-        }
-        if (VERSION.SDK_INT >= 34 && privilege.device) {
-            FunctionItem(R.string.mte_policy, icon = R.drawable.memory_fill0) {
-                onNavigate(Destination.MtePolicy)
-            }
-        }
-        if (VERSION.SDK_INT >= 31) {
-            FunctionItem(R.string.nearby_streaming_policy, icon = R.drawable.share_fill0) {
-                onNavigate(Destination.NearbyStreamingPolicy)
-            }
-        }
-        if (VERSION.SDK_INT >= 28 && privilege.device) {
-            FunctionItem(R.string.lock_task_mode, icon = R.drawable.lock_fill0) {
-                onNavigate(Destination.LockTaskMode)
-            }
-        }
-        FunctionItem(R.string.ca_cert, icon = R.drawable.license_fill0) {
-            onNavigate(Destination.CaCert)
-        }
-        if (VERSION.SDK_INT >= 26 && !privilege.dhizuku && (privilege.device || privilege.org)) {
-            FunctionItem(R.string.security_logging, icon = R.drawable.description_fill0) {
-                onNavigate(Destination.SecurityLogging)
-            }
-        }
-        FunctionItem(R.string.device_info, icon = R.drawable.perm_device_information_fill0) {
-            onNavigate(Destination.DeviceInfo)
-        }
-        if (VERSION.SDK_INT >= 24 && (privilege.profile || (VERSION.SDK_INT >= 26 && privilege.device))) {
-            FunctionItem(R.string.org_name, icon = R.drawable.corporate_fare_fill0) { dialog = 3 }
-        }
-        if (VERSION.SDK_INT >= 31) {
-            FunctionItem(R.string.org_id, icon = R.drawable.corporate_fare_fill0) { dialog = 4 }
-        }
-        if (VERSION.SDK_INT >= 31) {
-            FunctionItem(
-                R.string.enrollment_specific_id, icon = R.drawable.id_card_fill0
-            ) { dialog = 5 }
-        }
-        if (VERSION.SDK_INT >= 24 && (privilege.device || privilege.org)) {
-            FunctionItem(R.string.lock_screen_info, icon = R.drawable.screen_lock_portrait_fill0) {
-                onNavigate(Destination.LockScreenInfo)
-            }
-        }
-        if (VERSION.SDK_INT >= 24) {
-            FunctionItem(R.string.support_messages, icon = R.drawable.chat_fill0) {
-                onNavigate(Destination.SupportMessage)
-            }
-        }
-        FunctionItem(R.string.disable_account_management, icon = R.drawable.account_circle_fill0) {
-            onNavigate(Destination.DisableAccountManagement)
-        }
-        if (privilege.device || privilege.org) {
-            FunctionItem(R.string.system_update, icon = R.drawable.system_update_fill0) {
-                onNavigate(Destination.SystemUpdate)
-            }
-        }
-        if (VERSION.SDK_INT >= 30 && (privilege.device || privilege.org)) {
-            FunctionItem(R.string.frp_policy, icon = R.drawable.device_reset_fill0) {
-                onNavigate(Destination.FrpPolicy)
-            }
-        }
-        if (vm.getDisplayDangerousFeatures() && !privilege.work) {
-            FunctionItem(R.string.wipe_data, icon = R.drawable.device_reset_fill0) {
-                onNavigate(Destination.WipeData)
-            }
+        SystemFeatures.forEach {
+            FeatureEntryItem(it, privilege, vm.getShowUnavailableFeatures(), onNavigate)
         }
     }
-    if ((dialog == 1 || dialog == 2) && VERSION.SDK_INT >= 24) AlertDialog(
-        onDismissRequest = { dialog = 0 },
-        title = {
-            Text(stringResource(if (dialog == 1) R.string.reboot else R.string.bug_report))
-        },
-        text = {
-            Text(
-                stringResource(
-                    if (dialog == 1) R.string.info_reboot else R.string.confirm_bug_report
-                )
-            )
-        },
+}
+
+@Composable
+fun RebootDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
+    AlertDialog(
+        title = { Text(stringResource(R.string.reboot)) },
+        text = { Text(stringResource(R.string.info_reboot)) },
         dismissButton = {
-            CancelTextButton { dialog = 0 }
+            CancelTextButton(navigateUp)
+        },
+        confirmButton = {
+            TextButton({ vm.reboot() }) {
+                Text(stringResource(R.string.reboot))
+            }
+        },
+        onDismissRequest = navigateUp
+    )
+}
+
+@Composable
+fun BugReportDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
+    AlertDialog(
+        title = { Text(stringResource(R.string.bug_report)) },
+        text = { Text(stringResource(R.string.confirm_bug_report)) },
+        dismissButton = {
+            CancelTextButton(navigateUp)
         },
         confirmButton = {
             ConfirmTextButton {
-                if (dialog == 1) {
-                    vm.reboot()
-                } else {
-                    vm.requestBugReport()
-                }
-                dialog = 0
+                vm.requestBugReport()
+                navigateUp()
             }
-        }
+        },
+        onDismissRequest = navigateUp
     )
-    if (dialog in 3..5) {
-        val input by when (dialog) {
-            3 -> vm.orgNameState.collectAsState()
-            4 -> vm.orgIdState.collectAsState()
-            else -> vm.enrollmentSpecificIdState.collectAsState()
-        }
-        AlertDialog(
-            text = {
-                LaunchedEffect(Unit) {
-                    if (dialog == 5 && VERSION.SDK_INT >= 31) vm.getEnrollmentSpecificId()
-                    if (dialog == 3 && VERSION.SDK_INT >= 24) vm.getOrgName()
-                }
-                Column {
-                    OutlinedTextField(
-                        input, {
-                            when (dialog) {
-                                3 -> vm.setOrgName(it)
-                                4 -> vm.setOrgId(it)
-                            }
-                        },
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = if (dialog != 3) 8.dp else 0.dp),
-                        readOnly = dialog == 5,
-                        label = {
-                            Text(
-                                stringResource(
-                                    when (dialog) {
-                                        3 -> R.string.org_name
-                                        4 -> R.string.org_id
-                                        else -> R.string.enrollment_specific_id
-                                    }
-                                )
-                            )
-                        },
-                        supportingText = {
-                            if (dialog == 4) Text(stringResource(R.string.length_6_to_64))
-                        },
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                        textStyle = typography.bodyLarge
-                    )
-                    if (dialog == 5) Text(stringResource(R.string.info_enrollment_specific_id))
-                    if (dialog == 4) Text(stringResource(R.string.info_org_id))
-                }
-            },
-            onDismissRequest = { dialog = 0 },
-            dismissButton = {
-                if (dialog != 5) CancelTextButton { dialog = 0 }
-            },
-            confirmButton = {
-                TextButton(
-                    {
-                        if (dialog == 3 && VERSION.SDK_INT >= 24) vm.applyOrgName()
-                        if (dialog == 4 && VERSION.SDK_INT >= 31) vm.applyOrgId()
-                        dialog = 0
-                    },
-                    enabled = dialog != 4 || input.length in 6..64
-                ) {
-                    Text(stringResource(R.string.confirm))
-                }
-            }
-        )
+}
+
+@Composable
+fun OrgNameDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
+    val input by vm.orgNameState.collectAsState()
+    LaunchedEffect(Unit) {
+        vm.getOrgName()
     }
+    AlertDialog(
+        text = {
+            OutlinedTextField(
+                input, vm::setOrgName, Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.org_name)) },
+                textStyle = typography.bodyLarge
+            )
+        },
+        dismissButton = {
+            CancelTextButton(navigateUp)
+        },
+        confirmButton = {
+            ConfirmTextButton {
+                vm.applyOrgName()
+                navigateUp()
+            }
+        },
+        onDismissRequest = navigateUp
+    )
+}
+
+@RequiresApi(31)
+@Composable
+fun OrgIdDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
+    val input by vm.orgIdState.collectAsState()
+    AlertDialog(
+        text = {
+            Column {
+                OutlinedTextField(
+                    input, vm::setOrgId, Modifier.fillMaxWidth(),
+                    label = { Text(stringResource(R.string.org_id)) },
+                    supportingText = { Text(stringResource(R.string.length_6_to_64)) },
+                    textStyle = typography.bodyLarge
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.info_org_id))
+            }
+        },
+        dismissButton = {
+            CancelTextButton(navigateUp)
+        },
+        confirmButton = {
+            ConfirmTextButton(input.length in 6..64) {
+                vm.applyOrgId()
+                navigateUp()
+            }
+        },
+        onDismissRequest = navigateUp
+    )
+}
+
+@RequiresApi(31)
+@Composable
+fun EnrollmentIdDialog(vm: SystemViewModel, navigateUp: () -> Unit) {
+    val id by vm.enrollmentSpecificIdState.collectAsState()
+    LaunchedEffect(Unit) {
+        vm.getEnrollmentSpecificId()
+    }
+    AlertDialog(
+        text = {
+            Column {
+                OutlinedTextField(
+                    id, {}, Modifier.fillMaxWidth(),
+                    readOnly = true,
+                    label = { Text(stringResource(R.string.enrollment_specific_id)) },
+                    textStyle = typography.bodyLarge
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(stringResource(R.string.info_enrollment_specific_id))
+            }
+        },
+        confirmButton = {
+            ConfirmTextButton { navigateUp() }
+        },
+        onDismissRequest = navigateUp
+    )
 }
 
 @Composable
@@ -364,7 +300,7 @@ fun ContentProtectionPolicyScreen(
             0 to R.string.not_controlled_by_policy,
             1 to R.string.disabled,
             2 to R.string.enabled
-        ).forEach { (id, string) ->
+        ).forEach { [id, string] ->
             FullWidthRadioButtonItem(string, policy == id) { vm.setContentProtectionPolicy(id) }
         }
         Notes(R.string.info_content_protection_policy, HorizontalPadding)
@@ -506,7 +442,6 @@ fun DeviceInfoScreen(
     )
 }
 
-@RequiresApi(24)
 @Composable
 fun SupportMessageScreen(
     vm: SystemViewModel, onNavigateUp: () -> Unit
@@ -723,7 +658,7 @@ fun WipeDataScreen(
                     containerColor = colorScheme.error, contentColor = colorScheme.onError
                 )
             ) {
-                Text("WipeData")
+                Text(stringResource(R.string.wipe_data))
             }
         }
         if (VERSION.SDK_INT >= 34 && privilege.device) {
@@ -739,43 +674,39 @@ fun WipeDataScreen(
                     containerColor = colorScheme.error, contentColor = colorScheme.onError
                 )
             ) {
-                Text("WipeDevice")
+                Text(stringResource(R.string.wipe_device))
             }
         }
     }
     if (dialog != 0) {
+        var confirmInput by remember { mutableStateOf("") }
         AlertDialog(
             title = {
                 Text(stringResource(R.string.warning), color = colorScheme.error)
             },
             text = {
-                Text(
-                    stringResource(
-                        if (userManager.isSystemUser) R.string.wipe_data_warning
-                        else R.string.info_wipe_data_in_managed_user
-                    ),
-                    color = colorScheme.error
-                )
+                Column {
+                    Text(
+                        stringResource(
+                            if (userManager.isSystemUser) R.string.wipe_data_warning
+                            else R.string.info_wipe_data_in_managed_user
+                        ),
+                        color = colorScheme.error
+                    )
+                    ConfirmInputField(confirmInput) { confirmInput = it }
+                }
             },
             onDismissRequest = { dialog = 0 },
             confirmButton = {
-                var timer by remember { mutableIntStateOf(5) }
-                LaunchedEffect(Unit) {
-                    while (timer > 0) {
-                        delay(1000)
-                        timer -= 1
-                    }
-                }
-                val timerText = if (timer > 0) "(${timer}s)" else ""
                 TextButton(
                     {
                         vm.wipeData(dialog == 2, flag, reason)
                     },
                     Modifier.animateContentSize(),
-                    timer == 0,
+                    confirmInput == "CONFIRM",
                     colors = ButtonDefaults.textButtonColors(contentColor = colorScheme.error)
                 ) {
-                    Text(stringResource(R.string.confirm) + timerText)
+                    Text(stringResource(R.string.confirm))
                 }
             },
             dismissButton = {
@@ -785,7 +716,6 @@ fun WipeDataScreen(
     }
 }
 
-@RequiresApi(24)
 @Composable
 fun LockScreenInfoScreen(
     vm: SystemViewModel, onNavigateUp: () -> Unit

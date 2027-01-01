@@ -81,6 +81,7 @@
     <string name="collapse">Collapse</string>
     <string name="reverse">Reverse</string>
     <string name="unsaved_changes_warning">Unsaved changes will be lost</string>
+    <string name="are_you_sure">Are you sure?</string>
 
     <!--Permissions-->
     <string name="profile_owner">Profile owner</string>
@@ -239,12 +240,13 @@
     <string name="security_logs_collected">Security logs collected</string>
     <string name="n_logs_in_total">%1$d logs in total</string>
     <string name="wipe_data">Wipe data</string>
+    <string name="wipe_device">Wipe device</string>
     <string name="wipe_external_storage">Wipe external storage</string>
     <string name="wipe_reset_protection_data">Wipe protected data</string>
     <string name="wipe_euicc">Wipe eUICC(eSIM)</string>
     <string name="wipe_silently">Wipe silently</string>
     <string name="wipe_data_warning">All data on your device will be ERASED</string>
-    <string name="wipe_work_profile_warning">Your work profile will be DELETED with all associated data.\nPlease enter \"DELETE\" to continue.</string>
+    <string name="wipe_work_profile_warning">Your work profile will be DELETED with all associated data.</string>
     <string name="encryption_status">Encryption status</string>
     <string name="frp_policy">FRP policy</string>
     <string name="frp_not_supported">Your device does not support FRP</string>
@@ -379,14 +381,41 @@
     <string name="profile_max_time_out_desc">Personal apps will be suspended after the work profile is closed for this amount of time. 0 means no limit. </string>
     <string name="personal_app_suspended_because_timeout">Personal app suspended because of this: %1$s</string>
     <string name="intent_filter">Intent filter</string>
+    <string name="allow_empty_mime">Allow intents without MIME type</string>
     <string name="history">History</string>
     <string name="presets">Presets</string>
     <string name="open_file">Open file</string>
     <string name="share">Share</string>
     <string name="share_multiple">Share (multiple)</string>
     <string name="get_content">Get content</string>
+    <string name="send">Send</string>
+    <string name="send_to">Send to</string>
+    <string name="send_multiple">Send (multiple)</string>
+    <string name="pick">Pick</string>
+    <string name="pick_activity">Pick Activity</string>
+    <string name="web_search">Web search</string>
+    <string name="run">Run</string>
+    <string name="activity_chooser">Activity chooser</string>
+    <string name="dial">Dial</string>
+    <string name="call">Call</string>
+    <string name="call_button">Call button</string>
+    <string name="answer_call">Answer call</string>
+    <string name="speech_recognition">Speech recognition</string>
     <string name="choose_file">Choose file</string>
     <string name="choose_folder">Choose folder</string>
+    <string name="pick_images">Pick images</string>
+    <string name="capture_image">Capture image</string>
+    <string name="capture_image_secure">Capture image (secure)</string>
+    <string name="capture_motion_photo">Capture motion photo</string>
+    <string name="capture_motion_photo_secure">Capture motion photo (secure)</string>
+    <string name="capture_video">Capture video</string>
+    <string name="still_image_camera">Still image camera</string>
+    <string name="still_image_camera_secure">Still image camera (secure)</string>
+    <string name="video_camera">Video camera</string>
+    <string name="record_sound">Record sound</string>
+    <string name="set_alarm">Set alarm</string>
+    <string name="show_alarms">Show alarms</string>
+    <string name="set_timer">Set timer</string>
     <string name="direction">Direction</string>
     <string name="both_direction">Both direction</string>
     <string name="work_to_personal">Work to personal</string>
@@ -412,6 +441,7 @@
     <string name="uninstall_blocked">Uninstall blocked</string>
     <string name="uc_disabled">User control disabled</string>
     <string name="uses_internet">Uses Internet</string>
+    <string name="cross_profile_interaction">Cross profile interaction</string>
     <string name="md_disabled">Metered data disabled</string>
     <string name="installed">Installed</string>
     <string name="no_matching_apps">No matching apps</string>
@@ -644,6 +674,7 @@
     <!--Settings&About-->
     <string name="settings">Settings</string>
     <string name="show_dangerous_features">Show dangerous features</string>
+    <string name="show_unavailable_features">Show unavailable features</string>
     <string name="material_you_color">Material You color</string>
     <string name="dark_theme">Dark theme</string>
     <string name="follow_system">Follow system</string>
@@ -656,6 +687,15 @@
     <string name="shortcuts">Shortcuts</string>
     <string name="shortcuts_disabled">Shortcuts are disabled</string>
     <string name="app_lock">App lock</string>
+    <string name="configured">Configured</string>
+    <string name="not_configured">Not configured</string>
+    <string name="set_up">Set up</string>
+    <string name="change">Change</string>
+    <string name="show_secret">Show secret</string>
+    <string name="password_removed">Password removed</string>
+    <string name="totp_removed">TOTP removed</string>
+    <string name="restore">Restore</string>
+    <string name="use_biometrics">Use biometrics</string>
     <string name="minimum_length_4">The password length must be of 4 digits or more.</string>
     <string name="password_set_success">Password set success.</string>
     <string name="disable_app_lock_confirmation_title">Disable app lock</string>
@@ -757,6 +797,7 @@
     <string name="info_deactivate">OwnDroid will lose its privilege</string>
     <string name="info_personal_apps_suspended">Your personal apps is suspended by OwnDroid</string>
     <string name="info_secret_code">OwnDroid will disappear from your home screen, but you can open it by typing the following secret code in your dialer: *#*#240113#*#*. It is strongly recommended to test whether this code works, or you will be locked out of this app.</string>
+    <string name="info_app_lock">Set up at least on of the unlock methods to enable app lock.</string>
 
     <string name="choose_working_mode">Choose a working mode</string>
     <string name="recommended">Recommended</string>
@@ -836,7 +877,7 @@
     <string name="sync_grant_camera">Grant camera permission</string>
     <string name="sync_totp_included">TOTP secret included</string>
     <string name="sync_totp_not_included">no TOTP secret</string>
-    <string name="enter_confirm_to_deactivate">Please enter "CONFIRM" to continue.</string>
+    <string name="enter_confirm_to_continue">Please enter "CONFIRM" to continue.</string>
     <string name="delete_app_group">Delete app group</string>
     <string name="delete_app_group_confirmation">Are you sure you want to delete the app group %1$s? This action cannot be undone.</string>
 </resources>

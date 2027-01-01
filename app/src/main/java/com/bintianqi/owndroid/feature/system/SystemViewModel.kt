@@ -23,14 +23,15 @@ class SystemViewModel(
     val application: MyApplication, val ph: PrivilegeHelper, val settingsRepo: SettingsRepository,
     val privilegeState: StateFlow<PrivilegeStatus>, val toastChannel: ToastChannel
 ) : ViewModel() {
-    fun getDisplayDangerousFeatures() = settingsRepo.data.displayDangerousFeatures
 
-    @RequiresApi(24)
+    fun getShowUnavailableFeatures(): Boolean {
+        return settingsRepo.data.showUnavailableFeatures
+    }
+
     fun reboot() = ph.safeDpmCall {
         dpm.reboot(dar)
     }
 
-    @RequiresApi(24)
     fun requestBugReport() = ph.safeDpmCall {
         val result = try {
             dpm.requestBugreport(dar)
@@ -44,7 +45,6 @@ class SystemViewModel(
     val orgNameState = MutableStateFlow("")
 
     @SuppressLint("PrivateApi")
-    @RequiresApi(24)
     fun getOrgName() = ph.safeDpmCall {
         orgNameState.value = try {
             dpm.getOrganizationName(dar)?.toString() ?: ""
@@ -65,7 +65,6 @@ class SystemViewModel(
         orgNameState.value = name
     }
 
-    @RequiresApi(24)
     fun applyOrgName() = ph.safeDpmCall {
         dpm.setOrganizationName(dar, orgNameState.value)
     }
@@ -97,7 +96,6 @@ class SystemViewModel(
 
     val lockScreenInfoState = MutableStateFlow("")
 
-    @RequiresApi(24)
     fun getLockScreenInfo() = ph.safeDpmCall {
         lockScreenInfoState.value = dpm.deviceOwnerLockScreenInfo?.toString() ?: ""
     }
@@ -106,7 +104,6 @@ class SystemViewModel(
         lockScreenInfoState.value = text
     }
 
-    @RequiresApi(24)
     fun applyLockScreenInfo() = ph.safeDpmCall {
         dpm.setDeviceOwnerLockScreenInfo(dar, lockScreenInfoState.value)
         toastChannel.sendStatus(true)
@@ -292,7 +289,6 @@ class SystemViewModel(
     val shortSupportMessageState = MutableStateFlow("")
     val longSupportMessageState = MutableStateFlow("")
 
-    @RequiresApi(24)
     fun getSupportMessages() = ph.safeDpmCall {
         shortSupportMessageState.value = dpm.getShortSupportMessage(dar)?.toString() ?: ""
         longSupportMessageState.value = dpm.getLongSupportMessage(dar)?.toString() ?: ""
@@ -306,7 +302,6 @@ class SystemViewModel(
         longSupportMessageState.value = text
     }
 
-    @RequiresApi(24)
     fun applySupportMessages() = ph.safeDpmCall {
         dpm.setShortSupportMessage(dar, shortSupportMessageState.value.ifEmpty { null })
         dpm.setLongSupportMessage(dar, longSupportMessageState.value.ifEmpty { null })

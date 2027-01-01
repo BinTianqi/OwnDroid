@@ -14,7 +14,7 @@ class CreateWorkProfileViewModel : ViewModel() {
             DevicePolicyManager.EXTRA_PROVISIONING_DEVICE_ADMIN_COMPONENT_NAME,
             MyAdminComponent
         )
-        if (options.migrateAccount) {
+        if (options.migrateAccount && options.accountName.isNotBlank() && options.accountType.isNotBlank()) {
             intent.putExtra(
                 DevicePolicyManager.EXTRA_PROVISIONING_ACCOUNT_TO_MIGRATE,
                 Account(options.accountName, options.accountType)
@@ -26,12 +26,10 @@ class CreateWorkProfileViewModel : ViewModel() {
                 )
             }
         }
-        if (VERSION.SDK_INT >= 24) {
-            intent.putExtra(
-                DevicePolicyManager.EXTRA_PROVISIONING_SKIP_ENCRYPTION,
-                options.skipEncrypt
-            )
-        }
+        intent.putExtra(
+            DevicePolicyManager.EXTRA_PROVISIONING_SKIP_ENCRYPTION,
+            options.skipEncrypt
+        )
         if (VERSION.SDK_INT >= 33) {
             intent.putExtra(DevicePolicyManager.EXTRA_PROVISIONING_ALLOW_OFFLINE, options.offline)
         }

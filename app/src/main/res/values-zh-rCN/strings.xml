@@ -76,6 +76,7 @@
     <string name="collapse">折叠</string>
     <string name="reverse">反转</string>
     <string name="unsaved_changes_warning">未保存的更改将会丢失</string>
+    <string name="are_you_sure">你确定吗？</string>
 
     <!--Permissions-->
     <string name="profile_owner">Profile owner</string>
@@ -106,9 +107,9 @@
     <string name="account_type">账号类型</string>
     <string name="transfer_ownership">转移所有权</string>
     <string name="lock_screen_info">锁屏提示信息</string>
-    <string name="support_messages">提供支持的消息</string>
-    <string name="short_support_msg">提供支持的短消息</string>
-    <string name="long_support_msg">提供支持的长消息</string>
+    <string name="support_messages">支持消息</string>
+    <string name="short_support_msg">支持短消息</string>
+    <string name="long_support_msg">支持长消息</string>
     <string name="transfer">转移</string>
     <string name="transfer_ownership_warning">%1$s 特权将被转移至 %2$s</string>
 
@@ -212,12 +213,13 @@
     <string name="security_logs_collected">安全日志已收集</string>
     <string name="n_logs_in_total">总共 %1$d 条日志</string>
     <string name="wipe_data">清除数据</string>
+    <string name="wipe_device">清除设备</string>
     <string name="wipe_external_storage">清除外部存储</string>
     <string name="wipe_reset_protection_data">清除受保护的数据</string>
     <string name="wipe_euicc">清除eUICC(eSIM)</string>
     <string name="wipe_silently">静默清除</string>
     <string name="wipe_data_warning">你的设备上的所有数据将会被清除</string>
-    <string name="wipe_work_profile_warning">你的工作资料和其中的所有数据将会被删除。\n输入\"DELETE\"以继续。</string>
+    <string name="wipe_work_profile_warning">你的工作资料和其中的所有数据将会被删除。</string>
     <string name="encryption_status">加密状态</string>
     <string name="frp_policy">FRP策略</string>
     <string name="frp_not_supported">你的设备不支持FRP策略</string>
@@ -345,14 +347,41 @@
     <string name="profile_max_time_out_desc">工作资料处于关闭状态的时间达到该限制后会挂起个人应用，0为无限制</string>
     <string name="personal_app_suspended_because_timeout">个人应用已经因此挂起：%1$s</string>
     <string name="intent_filter">Intent过滤器</string>
+    <string name="allow_empty_mime">允许无 MIME type 的 Intent</string>
     <string name="history">历史</string>
     <string name="presets">预设</string>
     <string name="open_file">打开文件</string>
     <string name="share">分享</string>
     <string name="share_multiple">分享（多个）</string>
     <string name="get_content">获取内容</string>
+    <string name="send">发送</string>
+    <string name="send_to">发送到</string>
+    <string name="send_multiple">发送（多个）</string>
+    <string name="pick">选择</string>
+    <string name="pick_activity">选择Activity</string>
+    <string name="web_search">网络搜索</string>
+    <string name="run">运行</string>
+    <string name="activity_chooser">Activity选择器</string>
+    <string name="dial">拨号</string>
+    <string name="call">呼叫</string>
+    <string name="call_button">呼叫按钮</string>
+    <string name="answer_call">应答呼叫</string>
+    <string name="speech_recognition">语音识别</string>
     <string name="choose_file">选择文件</string>
     <string name="choose_folder">选择文件夹</string>
+    <string name="pick_images">选择图片</string>
+    <string name="capture_image">拍照</string>
+    <string name="capture_image_secure">拍照（安全）</string>
+    <string name="capture_motion_photo">拍摄动态图片</string>
+    <string name="capture_motion_photo_secure">拍摄动态图片（安全）</string>
+    <string name="capture_video">拍摄视频</string>
+    <string name="still_image_camera">静态图像相机</string>
+    <string name="still_image_camera_secure">静态图像相机（安全）</string>
+    <string name="video_camera">视频相机</string>
+    <string name="record_sound">录音</string>
+    <string name="set_alarm">设置闹钟</string>
+    <string name="show_alarms">显示闹钟</string>
+    <string name="set_timer">设置定时器</string>
     <string name="direction">方向</string>
     <string name="both_direction">双向</string>
     <string name="work_to_personal">工作到个人</string>
@@ -378,6 +407,7 @@
     <string name="uninstall_blocked">阻止卸载</string>
     <string name="uc_disabled">禁止用户控制</string>
     <string name="uses_internet">使用互联网</string>
+    <string name="cross_profile_interaction">跨资料交互</string>
     <string name="md_disabled">禁用按量计费流量</string>
     <string name="installed">已安装</string>
     <string name="no_matching_apps">没有符合条件的应用</string>
@@ -608,6 +638,7 @@
     <!--Settings&About-->
     <string name="settings">设置</string>
     <string name="show_dangerous_features">显示危险功能</string>
+    <string name="show_unavailable_features">显示不可用功能</string>
     <string name="material_you_color">Material You 颜色</string>
     <string name="dark_theme">深色主题</string>
     <string name="follow_system">跟随系统</string>
@@ -620,6 +651,15 @@
     <string name="shortcuts">快捷方式</string>
     <string name="shortcuts_disabled">快捷方式已禁用</string>
     <string name="app_lock">应用锁</string>
+    <string name="configured">已配置</string>
+    <string name="not_configured">未配置</string>
+    <string name="set_up">配置</string>
+    <string name="change">修改</string>
+    <string name="show_secret">显示密钥</string>
+    <string name="password_removed">密码已移除</string>
+    <string name="totp_removed">TOTP已移除</string>
+    <string name="restore">恢复</string>
+    <string name="use_biometrics">使用生物识别</string>
     <string name="minimum_length_4">长度需要在4位或以上</string>
     <string name="password_set_success">设置密码成功</string>
     <string name="disable_app_lock_confirmation_title">停用应用锁</string>
@@ -720,6 +760,7 @@
     <string name="info_deactivate">OwnDroid将会丢失特权</string>
     <string name="info_personal_apps_suspended">你的个人应用被OwnDroid挂起</string>
     <string name="info_secret_code">OwnDroid将从主屏幕上消失，但你仍然可以通过以下拨号器暗码打开它：*#*#240113#*#*。强烈建议在隐藏前测试该暗码是否可用，否则你将无法打开这个app。</string>
+    <string name="info_app_lock">配置至少一个解锁方式以启用应用锁。</string>
 
     <string name="choose_working_mode">选择一个工作模式</string>
     <string name="recommended">推荐</string>
@@ -799,7 +840,7 @@
     <string name="sync_grant_camera">授予相机权限</string>
     <string name="sync_totp_included">包含TOTP密钥</string>
     <string name="sync_totp_not_included">不含TOTP密钥</string>
-    <string name="enter_confirm_to_deactivate">输入“CONFIRM”以继续。</string>
+    <string name="enter_confirm_to_continue">输入“CONFIRM”以继续。</string>
     <string name="delete_app_group">删除应用组</string>
     <string name="delete_app_group_confirmation">确定要删除应用组 %1$s 吗？此操作无法撤销。</string>
 </resources>

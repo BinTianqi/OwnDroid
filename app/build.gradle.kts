@@ -16,7 +16,11 @@ android {
         }
     }
     namespace = "com.bintianqi.owndroid"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 2
+        }
+    }
     buildToolsVersion = "37.0.0"
 
     lint.checkReleaseBuilds = false
@@ -24,10 +28,13 @@ android {
 
     defaultConfig {
         applicationId = "com.bintianqi.owndroid"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 37
-        versionCode = 49
-        versionName = "8.4.1"
+        versionCode = 50
+        val versionSha = project.findProperty("VersionSha")
+        val versionSuffix = if (versionSha == null) "" else "-${versionSha}"
+        versionName = "8.5${versionSuffix}"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -75,11 +82,6 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_11
     }
-    sourceSets {
-        all {
-            languageSettings.optIn("kotlinx.serialization.ExperimentalSerializationApi")
-        }
-    }
 }
 
 gradle.taskGraph.whenReady {
@@ -89,6 +91,7 @@ gradle.taskGraph.whenReady {
 }
 
 dependencies {
+    compileOnly(project(":hidden-api"))
     coreLibraryDesugaring(libs.android.desugar)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
@@ -116,4 +119,7 @@ dependencies {
     implementation(libs.androidx.camera.lifecycle)
     implementation(libs.androidx.camera.view)
     implementation(kotlin("reflect"))
+
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.rules)
 }
