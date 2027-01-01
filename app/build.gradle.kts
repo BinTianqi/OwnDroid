@@ -30,10 +30,10 @@ android {
         applicationId = "com.bintianqi.owndroid"
         minSdk = 24
         targetSdk = 37
-        versionCode = 49
+        versionCode = 50
         val versionSha = project.findProperty("VersionSha")
         val versionSuffix = if (versionSha == null) "" else "-${versionSha}"
-        versionName = "8.4.1${versionSuffix}"
+        versionName = "8.5${versionSuffix}"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
